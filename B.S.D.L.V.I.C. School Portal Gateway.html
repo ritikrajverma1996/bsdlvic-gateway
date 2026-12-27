@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>B.S.D.L.V.I.C. | Baba Shri Darshan Lal Verma Inter College</title>
+  <style>
+    /* Design tokens aligned with B.S.D.L.V.I.C. blue & warm orange crest */
+    :root {
+      --blue-deep: #0b3d69;
+      --blue-primary: #0f5c9e;
+      --blue-dark: #0d477a;
+      --orange-bright: #e88b1a;
+      --orange-dark: #c77d12;
+      --orange-soft: #fff4e4;
+      --bg-page: #f4f7fa;
+      --surface: #ffffff;
+      --ink: #122030;
+      --muted: #526478;
+      --border: #dce5ef;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --shadow-card: 0 14px 36px rgba(11, 61, 105, 0.14);
+      --shadow-soft: 0 6px 20px rgba(18, 32, 48, 0.06);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+      background: var(--bg-page);
+      color: var(--ink);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    /* Top Navigation Bar */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 12px rgba(11, 61, 105, 0.06);
+    }
+
+    .nav-container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo-box {
+      width: 54px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      background: #07131f;
+      border: 1px solid rgba(232, 139, 26, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand-logo-box img.fallback-logo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #07131f;
+      display: none;
+    }
+
+    .brand-logo-box img.fallback-logo.is-loaded {
+      display: block;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--blue-dark);
+      letter-spacing: 0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-tagline {
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--orange-dark);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .nav-links a:hover {
+      color: var(--blue-primary);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .lang-select {
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #c7d4e2;
+      background: #fff;
+      color: var(--blue-dark);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .lang-select:focus {
+      outline: none;
+      border-color: var(--blue-primary);
+      box-shadow: 0 0 0 3px rgba(15, 92, 158, 0.14);
+    }
+
+    .btn-login-admin {
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--blue-dark);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid var(--blue-dark);
+      transition: background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-login-admin:hover {
+      background: var(--blue-deep);
+    }
+
+    .btn-login-student {
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--orange-bright);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid var(--orange-dark);
+      transition: background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-login-student:hover {
+      background: var(--orange-dark);
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--blue-dark);
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    /* Full-width Hero Banner with Overlapping Enquiry Card */
+    .hero {
+      position: relative;
+      background:
+        linear-gradient(105deg, rgba(7, 25, 45, 0.9) 0%, rgba(11, 61, 105, 0.78) 55%, rgba(13, 71, 122, 0.65) 100%),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(232, 139, 26, 0.08) 0px,
+          rgba(232, 139, 26, 0.08) 14px,
+          rgba(255, 255, 255, 0.03) 14px,
+          rgba(255, 255, 255, 0.03) 28px
+        ),
+        linear-gradient(135deg, #13395c 0%, #2a567d 52%, #7a4c1d 100%);
+      color: #fff;
+      padding: 46px 18px 88px;
+    }
+
+    .hero-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(320px, 440px);
+      gap: 32px;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(232, 139, 26, 0.2);
+      border: 1px solid rgba(255, 200, 120, 0.5);
+      color: #ffe2b3;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4.2vw, 3.15rem);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-subtitle {
+      margin-top: 10px;
+      font-size: clamp(1.05rem, 2vw, 1.35rem);
+      font-weight: 600;
+      color: #ffd99c;
+    }
+
+    .hero-copy {
+      margin-top: 14px;
+      max-width: 590px;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 0.98rem;
+    }
+
+    .hero-ctas {
+      margin-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .hero-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 20px;
+      border-radius: var(--radius-md);
+      background: var(--orange-bright);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.94rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .hero-btn-primary:hover {
+      background: var(--orange-dark);
+    }
+
+    .hero-btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 20px;
+      border-radius: var(--radius-md);
+      background: #fff;
+      color: var(--blue-dark);
+      font-weight: 700;
+      font-size: 0.94rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+    }
+
+    .hero-btn-secondary:hover {
+      background: #eef4fa;
+    }
+
+    /* Overlapping Admission Enquiry Card */
+    .enquiry-card {
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+      border-top: 5px solid var(--orange-bright);
+      position: relative;
+      z-index: 10;
+    }
+
+    .enquiry-card h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--blue-dark);
+    }
+
+    .enquiry-card p.enquiry-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+      margin-bottom: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--blue-dark);
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #c7d4e2;
+      font-size: 0.86rem;
+      color: var(--ink);
+      background: #fbfcfd;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--blue-primary);
+      box-shadow: 0 0 0 3px rgba(15, 92, 158, 0.14);
+      background: #fff;
+    }
+
+    .consent-row {
+      margin-top: 10px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .consent-row input {
+      margin-top: 2px;
+      accent-color: var(--blue-primary);
+    }
+
+    .enquiry-submit {
+      margin-top: 12px;
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--blue-primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .enquiry-submit:hover {
+      background: var(--blue-deep);
+    }
+
+    .enquiry-summary {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--orange-soft);
+      border: 1px solid rgba(232, 139, 26, 0.35);
+      font-size: 0.8rem;
+      color: var(--ink);
+      display: none;
+    }
+
+    .enquiry-summary.is-visible {
+      display: block;
+    }
+
+    .summary-actions {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .summary-actions a {
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .wa-link {
+      background: #128c7e;
+      color: #fff;
+    }
+
+    .mail-link {
+      background: var(--blue-dark);
+      color: #fff;
+    }
+
+    /* Main Content Sections */
+    .main-content {
+      max-width: 1240px;
+      margin: -34px auto 0;
+      padding: 0 18px 56px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .section-block {
+      margin-top: 34px;
+    }
+
+    .section-head {
+      margin-bottom: 16px;
+    }
+
+    .section-kicker {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--orange-dark);
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+      font-weight: 800;
+      color: var(--blue-dark);
+      margin-top: 2px;
+    }
+
+    .intro-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: var(--shadow-soft);
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .intro-card p {
+      color: var(--muted);
+      font-size: 0.96rem;
+      margin-top: 8px;
+    }
+
+    .intro-highlights {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .stat-box {
+      background: #f7faff;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--blue-primary);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+
+    .stat-box.accent {
+      border-left-color: var(--orange-bright);
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 1rem;
+      color: var(--blue-dark);
+    }
+
+    .stat-box span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* ERP Portals & Academics Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 18px;
+    }
+
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .info-card.featured-admin {
+      border-top: 4px solid var(--blue-primary);
+    }
+
+    .info-card.featured-student {
+      border-top: 4px solid var(--orange-bright);
+    }
+
+    .info-card h3 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--blue-dark);
+    }
+
+    .info-card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .url-pill {
+      margin-top: 10px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      font-size: 0.76rem;
+      color: var(--blue-deep);
+      word-break: break-all;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .card-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.88rem;
+      background: var(--blue-dark);
+      color: #fff;
+    }
+
+    .card-link.orange {
+      background: var(--orange-bright);
+      color: #fff;
+    }
+
+    .card-link.outline {
+      background: #fff;
+      color: var(--blue-dark);
+      border: 1px solid var(--blue-primary);
+    }
+
+    /* Footer */
+    .site-footer {
+      background: #07192d;
+      color: #d7e4f2;
+      border-top: 4px solid var(--orange-bright);
+      padding: 34px 18px;
+    }
+
+    .footer-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 24px;
+      font-size: 0.9rem;
+    }
+
+    .footer-inner strong {
+      color: #fff;
+      display: block;
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .footer-inner a {
+      color: #ffcf86;
+    }
+
+    .footer-inner a:hover {
+      text-decoration: underline;
+    }
+
+    /* Floating Bottom-Right Help / ERP Widget */
+    .help-widget {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 80;
+    }
+
+    .help-panel {
+      display: none;
+      width: 280px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 16px 36px rgba(7, 25, 45, 0.25);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .help-panel.is-open {
+      display: block;
+    }
+
+    .help-panel-header {
+      background: var(--blue-dark);
+      color: #fff;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .help-panel-close {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 1.15rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .help-panel-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .help-panel-body a {
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .help-fab {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 999px;
+      border: none;
+      background: var(--orange-bright);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.86rem;
+      box-shadow: 0 10px 24px rgba(11, 61, 105, 0.32);
+      cursor: pointer;
+    }
+
+    .help-fab:hover {
+      background: var(--orange-dark);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 980px) {
+      .nav-links {
+        display: none;
+      }
+      .nav-links.is-open {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: #fff;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--border);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+      }
+      .menu-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .hero-inner {
+        grid-template-columns: 1fr;
+      }
+      .intro-card {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .nav-actions .btn-login-admin,
+      .nav-actions .btn-login-student {
+        padding: 7px 9px;
+        font-size: 0.72rem;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero {
+        padding: 32px 14px 64px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <header class="site-header">
+    <div class="nav-container">
+      <a href="#top" class="brand" aria-label="B.S.D.L.V.I.C. Home">
+        <span class="brand-logo-box">
+          <!-- Embedded inline BSDLVIC crest: orange figures above blue open book -->
+          <svg viewBox="0 0 120 84" width="48" height="34" role="img" aria-label="BSDLVIC Crest">
+            <circle cx="43" cy="24" r="9.5" fill="#e88b1a" />
+            <path d="M24 38 C34 43, 47 40, 56 17 L56 47 C45 45, 34 43, 24 38 Z" fill="#e88b1a" />
+            <circle cx="77" cy="24" r="9.5" fill="#e88b1a" />
+            <path d="M96 38 C86 43, 73 40, 64 17 L64 47 C75 45, 86 43, 96 38 Z" fill="#e88b1a" />
+            <path d="M16 46 Q43 58 60 66 Q77 58 104 46 L94 75 Q60 80 26 75 Z" fill="#0f5c9e" />
+            <path d="M60 24 L67 56 L60 66 L53 56 Z" fill="#0f5c9e" />
+          </svg>
+          <!-- Optional /logo.png fallback when hosted alongside index.html -->
+          <img
+            id="crest-fallback-img"
+            class="fallback-logo"
+            src="/logo.png"
+            alt="B.S.D.L.V.I.C. Logo"
+            onload="this.classList.add('is-loaded')"
+            onerror="this.classList.remove('is-loaded')"
+          />
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">B.S.D.L.V.I.C.</span>
+          <span class="brand-tagline">EDUCATION IS POWERFUL WEAPON</span>
+        </span>
+      </a>
+
+      <nav id="primary-nav" class="nav-links" aria-label="Primary Navigation">
+        <a href="#about" data-i18n="navAbout">About Us</a>
+        <a href="#academics" data-i18n="navAcademics">Academics</a>
+        <a href="#enquiry-card" data-i18n="navAdmissions">Admissions</a>
+        <a href="#erp-portals" data-i18n="navPortals">ERP Portals</a>
+        <a href="#contact" data-i18n="navContact">Contact</a>
+      </nav>
+
+      <div class="nav-actions">
+        <select
+          id="lang-select"
+          class="lang-select"
+          aria-label="Select Language"
+          onchange="setLanguage(this.value)"
+        >
+          <option value="en" selected>English</option>
+          <option value="hi">हिन्दी</option>
+        </select>
+        <a
+          class="btn-login-admin"
+          href="https://simptionsmartsoftware.com/bsdlvic/"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-i18n="adminLogin"
+        >
+          Admin / Teacher Login
+        </a>
+        <a
+          class="btn-login-student"
+          href="https://student.bsdlvic.simptionsmartsoftware.com/login"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-i18n="studentLogin"
+        >
+          Student Login
+        </a>
+        <button
+          type="button"
+          class="menu-toggle"
+          aria-expanded="false"
+          aria-controls="primary-nav"
+          aria-label="Toggle Menu"
+          onclick="toggleNav()"
+        >
+          &#9776;
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section with Overlapping Admission Enquiry Card -->
+  <section id="top" class="hero">
+    <div class="hero-inner">
+      <div>
+        <div class="hero-badge" data-i18n="heroBadge">U.P. Board Affiliated &bull; Simption ERP Connected</div>
+        <h1 data-i18n="heroTitle">Welcome to B.S.D.L.V.I.C.</h1>
+        <div class="hero-subtitle" data-i18n="heroSubtitle">Baba Shri Darshan Lal Verma Inter College &mdash; U.P. Board</div>
+        <p class="hero-copy" data-i18n="heroCopy">
+          Official introduction and ERP portal gateway for faculty, administrators, and students. Access your Simption ERP workspace directly or submit an admission enquiry for the upcoming academic session.
+        </p>
+        <div class="hero-ctas">
+          <a
+            class="hero-btn-primary"
+            href="https://student.bsdlvic.simptionsmartsoftware.com/login"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="heroStudentCta"
+          >
+            Student Login &rarr;
+          </a>
+          <a
+            class="hero-btn-secondary"
+            href="https://simptionsmartsoftware.com/bsdlvic/"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="heroAdminCta"
+          >
+            Admin / Teacher Login &rarr;
+          </a>
+        </div>
+      </div>
+
+      <!-- Overlapping Right-Side Admission Enquiry Card -->
+      <aside id="enquiry-card" class="enquiry-card" aria-label="Admission Enquiry 2027-2028">
+        <h2 data-i18n="enquiryTitle">Admission Enquiry 2027&ndash;2028</h2>
+        <p class="enquiry-sub" data-i18n="enquirySub">Generates a direct WhatsApp or Email summary for the school desk.</p>
+
+        <form id="admission-form" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="academic-year" data-i18n="lblYear">Academic Year *</label>
+              <select id="academic-year" required>
+                <option value="2027-2028" selected>2027&ndash;2028</option>
+                <option value="2026-2027">2026&ndash;2027</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="reservation-type" data-i18n="lblReservation">Reservation Type *</label>
+              <select id="reservation-type" required>
+                <option value="General" data-i18n="optGeneral">General</option>
+                <option value="OBC" data-i18n="optObc">OBC</option>
+                <option value="SC / ST" data-i18n="optScSt">SC / ST</option>
+                <option value="EWS" data-i18n="optEws">EWS</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="student-class" data-i18n="lblClass">Class *</label>
+              <select id="student-class" required>
+                <option value="" data-i18n="optSelectClass">Select Class</option>
+                <option value="Class VI">Class VI</option>
+                <option value="Class VII">Class VII</option>
+                <option value="Class VIII">Class VIII</option>
+                <option value="Class IX">Class IX</option>
+                <option value="Class X">Class X</option>
+                <option value="Class XI">Class XI</option>
+                <option value="Class XII">Class XII</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="student-name" data-i18n="lblStudentName">Student Name *</label>
+              <input id="student-name" type="text" required placeholder="Enter student name" data-i18n-placeholder="phStudentName" />
+            </div>
+
+            <div class="form-group">
+              <label for="parent-email" data-i18n="lblParentEmail">Parent Email</label>
+              <input id="parent-email" type="email" placeholder="parent@example.com" data-i18n-placeholder="phParentEmail" />
+            </div>
+
+            <div class="form-group">
+              <label for="parent-mobile" data-i18n="lblParentMobile">Parent Mobile *</label>
+              <input id="parent-mobile" type="tel" required placeholder="10-digit mobile number" data-i18n-placeholder="phParentMobile" />
+            </div>
+          </div>
+
+          <label class="consent-row">
+            <input id="consent-check" type="checkbox" required />
+            <span data-i18n="consentText">I agree to share these enquiry details with B.S.D.L.V.I.C. for admission guidance.</span>
+          </label>
+
+          <button type="submit" class="enquiry-submit" data-i18n="submitEnquiry">Submit Enquiry Summary</button>
+        </form>
+
+        <div id="enquiry-summary" class="enquiry-summary" role="status" aria-live="polite">
+          <div id="summary-text"></div>
+          <div class="summary-actions">
+            <a id="wa-share-link" class="wa-link" href="#" target="_blank" rel="noopener noreferrer" data-i18n="sendWhatsApp">Send via WhatsApp</a>
+            <a id="mail-share-link" class="mail-link" href="#" data-i18n="sendEmail">Send via Email</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- School Introduction -->
+    <section id="about" class="section-block">
+      <div class="intro-card">
+        <div>
+          <div class="section-kicker" data-i18n="aboutKicker">Institution Overview</div>
+          <h2 style="font-size:1.65rem;font-weight:800;color:var(--blue-dark);margin-top:2px;" data-i18n="aboutHeading">
+            About B.S.D.L.V.I.C.
+          </h2>
+          <p data-i18n="aboutCopy1">
+            <strong>Baba Shri Darshan Lal Verma Inter College (B.S.D.L.V.I.C.)</strong> is a U.P. Board institution committed to academic discipline, character building, and accessible secondary &amp; senior secondary education.
+          </p>
+          <p data-i18n="aboutCopy2">
+            Our campus in Madhoganj, Hardoi supports structured classroom learning, transparent student records, and direct access to Simption ERP portals.
+          </p>
+        </div>
+
+        <div class="intro-highlights">
+          <div class="stat-box">
+            <strong data-i18n="statBoardTitle">U.P. Board</strong>
+            <span data-i18n="statBoardSub">Secondary &amp; Senior Secondary</span>
+          </div>
+          <div class="stat-box accent">
+            <strong data-i18n="statErpTitle">Simption ERP</strong>
+            <span data-i18n="statErpSub">Student &amp; Staff Portals</span>
+          </div>
+          <div class="stat-box accent">
+            <strong data-i18n="statLocTitle">Madhoganj, Hardoi</strong>
+            <span data-i18n="statLocSub">Mohaddinpur Naibasti</span>
+          </div>
+          <div class="stat-box">
+            <strong data-i18n="statGateTitle">Direct Gateway</strong>
+            <span data-i18n="statGateSub">Fast, Lightweight Access</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ERP Portals -->
+    <section id="erp-portals" class="section-block">
+      <div class="section-head">
+        <div class="section-kicker" data-i18n="erpKicker">Simption ERP Integration</div>
+        <h2 data-i18n="erpHeading">Direct ERP Login Portals</h2>
+      </div>
+
+      <div class="cards-grid">
+        <article class="info-card featured-admin">
+          <div>
+            <h3 data-i18n="adminCardTitle">Admin / Teacher Login</h3>
+            <p data-i18n="adminCardCopy">Manage staff records, attendance registers, marks, timetable schedules, and institutional notices.</p>
+            <div class="url-pill">https://simptionsmartsoftware.com/bsdlvic/</div>
+          </div>
+          <a
+            class="card-link"
+            href="https://simptionsmartsoftware.com/bsdlvic/"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="adminCardCta"
+          >
+            Open Admin / Teacher Portal &rarr;
+          </a>
+        </article>
+
+        <article class="info-card featured-student">
+          <div>
+            <h3 data-i18n="studentCardTitle">Student Login</h3>
+            <p data-i18n="studentCardCopy">Check daily attendance, exam schedules, report cards, fee status, and student circulars.</p>
+            <div class="url-pill">https://student.bsdlvic.simptionsmartsoftware.com/login</div>
+          </div>
+          <a
+            class="card-link orange"
+            href="https://student.bsdlvic.simptionsmartsoftware.com/login"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="studentCardCta"
+          >
+            Open Student Portal &rarr;
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <!-- Academics & Quick Links -->
+    <section id="academics" class="section-block">
+      <div class="section-head">
+        <div class="section-kicker" data-i18n="acadKicker">Academic Desk</div>
+        <h2 data-i18n="acadHeading">Notices, Model Papers &amp; Support</h2>
+      </div>
+
+      <div class="cards-grid">
+        <article class="info-card">
+          <div>
+            <h3 data-i18n="noticeTitle">School Notices &amp; Circulars</h3>
+            <p data-i18n="noticeCopy">View holiday circulars, parent-teacher meeting schedules, and examination instructions.</p>
+          </div>
+          <a class="card-link outline" href="/notices.html" data-i18n="noticeCta">Notices &amp; Circulars &rarr;</a>
+        </article>
+
+        <article class="info-card">
+          <div>
+            <h3 data-i18n="papersTitle">U.P. Board Model Papers</h3>
+            <p data-i18n="papersCopy">Access syllabus outlines, sample question papers, and revision sets for Classes IX to XII.</p>
+          </div>
+          <a class="card-link outline" href="/model-papers.html" data-i18n="papersCta">Model Papers &rarr;</a>
+        </article>
+
+        <article class="info-card">
+          <div>
+            <h3 data-i18n="supportTitle">Office &amp; ERP Helpdesk</h3>
+            <p data-i18n="supportCopy">Need help with credentials, admissions, or TC guidance? Reach out to the college office.</p>
+          </div>
+          <a class="card-link outline" href="mailto:bsdlvhs@gmail.com?subject=B.S.D.L.V.I.C.%20Support" data-i18n="supportCta">
+            Email bsdlvhs@gmail.com
+          </a>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mandatory Footer -->
+  <footer id="contact" class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>B.S.D.L.V.I.C.</strong>
+        <div>EDUCATION IS POWERFUL WEAPON</div>
+        <div style="margin-top:8px;">MOHADDINPUR NAIBASTI MADHOGANJ HARDOI</div>
+      </div>
+
+      <div>
+        <strong data-i18n="footerContactTitle">Official Contact</strong>
+        <div>Email: <a href="mailto:bsdlvhs@gmail.com">bsdlvhs@gmail.com</a></div>
+        <div>Website: <a href="https://www.bsdlv.in" target="_blank" rel="noopener noreferrer">www.bsdlv.in</a></div>
+      </div>
+
+      <div>
+        <strong data-i18n="footerNoticeTitle">Portal Notice</strong>
+        <div data-i18n="footerNoticeCopy">Authorized ERP access only.</div>
+        <div style="margin-top:8px;">&copy; <span id="year">2026</span> B.S.D.L.V.I.C. <span data-i18n="footerRights">All rights reserved.</span></div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Bottom-Right Help / ERP Widget -->
+  <div class="help-widget">
+    <div id="help-panel" class="help-panel" role="dialog" aria-label="Quick ERP Help">
+      <div class="help-panel-header">
+        <span data-i18n="helpHeader">B.S.D.L.V.I.C. Quick Help</span>
+        <button type="button" class="help-panel-close" aria-label="Close help" onclick="toggleHelp(false)">&times;</button>
+      </div>
+      <div class="help-panel-body">
+        <a
+          class="card-link orange"
+          href="https://student.bsdlvic.simptionsmartsoftware.com/login"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-i18n="studentLogin"
+        >
+          Student Login
+        </a>
+        <a
+          class="card-link"
+          href="https://simptionsmartsoftware.com/bsdlvic/"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-i18n="adminLogin"
+        >
+          Admin / Teacher Login
+        </a>
+        <a class="card-link outline" href="#enquiry-card" onclick="toggleHelp(false)" data-i18n="enquiryTitle">
+          Admission Enquiry 2027&ndash;2028
+        </a>
+      </div>
+    </div>
+    <button type="button" class="help-fab" aria-expanded="false" aria-controls="help-panel" onclick="toggleHelp()">
+      <span data-i18n="helpFab">Help &amp; ERP</span>
+    </button>
+  </div>
+
+  <script>
+    const I18N = {
+      en: {
+        navAbout: 'About Us',
+        navAcademics: 'Academics',
+        navAdmissions: 'Admissions',
+        navPortals: 'ERP Portals',
+        navContact: 'Contact',
+        adminLogin: 'Admin / Teacher Login',
+        studentLogin: 'Student Login',
+        heroBadge: 'U.P. Board Affiliated \u2022 Simption ERP Connected',
+        heroTitle: 'Welcome to B.S.D.L.V.I.C.',
+        heroSubtitle: 'Baba Shri Darshan Lal Verma Inter College \u2014 U.P. Board',
+        heroCopy: 'Official introduction and ERP portal gateway for faculty, administrators, and students. Access your Simption ERP workspace directly or submit an admission enquiry for the upcoming academic session.',
+        heroStudentCta: 'Student Login \u2192',
+        heroAdminCta: 'Admin / Teacher Login \u2192',
+        enquiryTitle: 'Admission Enquiry 2027\u20132028',
+        enquirySub: 'Generates a direct WhatsApp or Email summary for the school desk.',
+        lblYear: 'Academic Year *',
+        lblReservation: 'Reservation Type *',
+        optGeneral: 'General',
+        optObc: 'OBC',
+        optScSt: 'SC / ST',
+        optEws: 'EWS',
+        lblClass: 'Class *',
+        optSelectClass: 'Select Class',
+        lblStudentName: 'Student Name *',
+        phStudentName: 'Enter student name',
+        lblParentEmail: 'Parent Email',
+        phParentEmail: 'parent@example.com',
+        lblParentMobile: 'Parent Mobile *',
+        phParentMobile: '10-digit mobile number',
+        consentText: 'I agree to share these enquiry details with B.S.D.L.V.I.C. for admission guidance.',
+        submitEnquiry: 'Submit Enquiry Summary',
+        sendWhatsApp: 'Send via WhatsApp',
+        sendEmail: 'Send via Email',
+        validationError: 'Please complete all required fields and check the consent box.',
+        summaryPrefix: 'Summary Ready:',
+        aboutKicker: 'Institution Overview',
+        aboutHeading: 'About B.S.D.L.V.I.C.',
+        aboutCopy1: '<strong>Baba Shri Darshan Lal Verma Inter College (B.S.D.L.V.I.C.)</strong> is a U.P. Board institution committed to academic discipline, character building, and accessible secondary &amp; senior secondary education.',
+        aboutCopy2: 'Our campus in Madhoganj, Hardoi supports structured classroom learning, transparent student records, and direct access to Simption ERP portals.',
+        statBoardTitle: 'U.P. Board',
+        statBoardSub: 'Secondary &amp; Senior Secondary',
+        statErpTitle: 'Simption ERP',
+        statErpSub: 'Student &amp; Staff Portals',
+        statLocTitle: 'Madhoganj, Hardoi',
+        statLocSub: 'Mohaddinpur Naibasti',
+        statGateTitle: 'Direct Gateway',
+        statGateSub: 'Fast, Lightweight Access',
+        erpKicker: 'Simption ERP Integration',
+        erpHeading: 'Direct ERP Login Portals',
+        adminCardTitle: 'Admin / Teacher Login',
+        adminCardCopy: 'Manage staff records, attendance registers, marks, timetable schedules, and institutional notices.',
+        adminCardCta: 'Open Admin / Teacher Portal \u2192',
+        studentCardTitle: 'Student Login',
+        studentCardCopy: 'Check daily attendance, exam schedules, report cards, fee status, and student circulars.',
+        studentCardCta: 'Open Student Portal \u2192',
+        acadKicker: 'Academic Desk',
+        acadHeading: 'Notices, Model Papers &amp; Support',
+        noticeTitle: 'School Notices &amp; Circulars',
+        noticeCopy: 'View holiday circulars, parent-teacher meeting schedules, and examination instructions.',
+        noticeCta: 'Notices &amp; Circulars \u2192',
+        papersTitle: 'U.P. Board Model Papers',
+        papersCopy: 'Access syllabus outlines, sample question papers, and revision sets for Classes IX to XII.',
+        papersCta: 'Model Papers \u2192',
+        supportTitle: 'Office &amp; ERP Helpdesk',
+        supportCopy: 'Need help with credentials, admissions, or TC guidance? Reach out to the college office.',
+        supportCta: 'Email bsdlvhs@gmail.com',
+        footerContactTitle: 'Official Contact',
+        footerNoticeTitle: 'Portal Notice',
+        footerNoticeCopy: 'Authorized ERP access only.',
+        footerRights: 'All rights reserved.',
+        helpHeader: 'B.S.D.L.V.I.C. Quick Help',
+        helpFab: 'Help &amp; ERP'
+      },
+      hi: {
+        navAbout: '\u092a\u0930\u093f\u091a\u092f',
+        navAcademics: '\u0936\u0948\u0915\u094d\u0937\u0923\u093f\u0915',
+        navAdmissions: '\u092a\u094d\u0930\u0935\u0947\u0936',
+        navPortals: 'ERP \u092a\u094b\u0930\u094d\u091f\u0932',
+        navContact: '\u0938\u0902\u092a\u0930\u094d\u0915',
+        adminLogin: '\u090f\u0921\u094d\u092e\u093f\u0928 / \u0936\u093f\u0915\u094d\u0937\u0915 \u0932\u0949\u0917\u093f\u0928',
+        studentLogin: '\u0935\u093f\u0926\u094d\u092f\u093e\u0930\u094d\u0925\u0940 \u0932\u0949\u0917\u093f\u0928',
+        heroBadge: '\u092f\u0942.\u092a\u0940. \u092c\u094b\u0930\u094d\u0921 \u092e\u093e\u0928\u094d\u092f\u0924\u093e\u092a\u094d\u0930\u093e\u092a\u094d\u0924 \u2022 \u0938\u093f\u092e\u094d\u092a\u094d\u0936\u0928 ERP \u091c\u0941\u0921\u093c\u093e',
+        heroTitle: 'B.S.D.L.V.I.C. \u092e\u0947\u0902 \u0938\u094d\u0935\u093e\u0917\u0924 \u0939\u0948',
+        heroSubtitle: '\u092c\u093e\u092c\u093e \u0936\u094d\u0930\u0940 \u0926\u0930\u094d\u0936\u0928 \u0932\u093e\u0932 \u0935\u0930\u094d\u092e\u093e \u0907\u0902\u091f\u0930 \u0915\u0949\u0932\u0947\u091c \u2014 \u092f\u0942.\u092a\u0940. \u092c\u094b\u0930\u094d\u0921',
+        heroCopy: '\u0936\u093f\u0915\u094d\u0937\u0915\u094b\u0902, \u092a\u094d\u0930\u0936\u093e\u0938\u0928 \u0914\u0930 \u0935\u093f\u0926\u094d\u092f\u093e\u0930\u094d\u0925\u093f\u092f\u094b\u0902 \u0915\u0947 \u0932\u093f\u090f \u0906\u0927\u093f\u0915\u093e\u0930\u093f\u0915 \u092a\u0930\u093f\u091a\u092f \u0914\u0930 ERP \u0917\u0947\u091f\u0935\u0947\u0964 \u0938\u0940\u0927\u0947 ERP \u092a\u094b\u0930\u094d\u091f\u0932 \u0916\u094b\u0932\u0947\u0902 \u092f\u093e \u092a\u094d\u0930\u0935\u0947\u0936 \u092a\u0942\u091b\u0924\u093e\u091b \u092d\u0930\u0947\u0902\u0964',
+        heroStudentCta: '\u0935\u093f\u0926\u094d\u092f\u093e\u0930\u094d\u0925\u0940 \u0932\u0949\u0917\u093f\u0928 \u2192',
+        heroAdminCta: '\u090f\u0921\u094d\u092e\u093f\u0928 / \u0936\u093f\u0915\u094d\u0937\u0915 \u0932\u0949\u0917\u093f\u0928 \u2192',
+        enquiryTitle: '\u092a\u094d\u0930\u0935\u0947\u0936 \u092a\u0942\u091b\u0924\u093e\u091b 2027\u20132028',
+        enquirySub: '\u0935\u094d\u0939\u093e\u091f\u094d\u0938\u090f\u092a \u092f\u093e \u0908\u092e\u0947\u0932 \u0915\u0947 \u0932\u093f\u090f \u0938\u093e\u0930\u093e\u0902\u0936 \u0924\u0948\u092f\u093e\u0930 \u0915\u0930\u0924\u093e \u0939\u0948\u0964',
+        lblYear: '\u0936\u0948\u0915\u094d\u0937\u0923\u093f\u0915 \u0935\u0930\u094d\u0937 *',
+        lblReservation: '\u0906\u0930\u0915\u094d\u0937\u0923 \u0936\u094d\u0930\u0947\u0923\u0940 *',
+        optGeneral: '\u0938\u093e\u092e\u093e\u0928\u094d\u092f',
+        optObc: 'OBC',
+        optScSt: 'SC / ST',
+        optEws: 'EWS',
+        lblClass: '\u0915\u0915\u094d\u0937\u093e *',
+        optSelectClass: '\u0915\u0915\u094d\u0937\u093e \u091a\u0941\u0928\u0947\u0902',
+        lblStudentName: '\u0935\u093f\u0926\u094d\u092f\u093e\u0930\u094d\u0925\u0940 \u0915\u093e \u0928\u093e\u092e *',
+        phStudentName: '\u0935\u093f\u0926\u094d\u092f\u093e\u0930\u094d\u0925\u0940 \u0915\u093e \u0928\u093e\u092e \u0932\u093f\u0916\u0947\u0902',
+        lblParentEmail: '\u0905\u092d\u093f\u092d\u093e\u0935\u0915 \u0908\u092e\u0947\u0932',
+        phParentEmail: 'parent@example.com',
+        lblParentMobile: '\u0905\u092d\u093f\u092d\u093e\u0935\u0915 \u092e\u094b\u092c\u093e\u0907\u0932 *',
+        phParentMobile: '10 \u0905\u0902\u0915\u094b\u0902 \u0915\u093e \u092e\u094b\u092c\u093e\u0907\u0932 \u0928\u0902\u092c\u0930',
+        consentText: '\u092e\u0948\u0902 \u092a\u094d\u0930\u0935\u0947\u0936 \u092e\u093e\u0930\u094d\u0917\u0926\u0930\u094d\u0936\u0928 \u0939\u0947\u0924\u0941 \u092f\u0947 \u0935\u093f\u0935\u0930\u0923 B.S.D.L.V.I.C. \u0915\u0947 \u0938\u093e\u0925 \u0938\u093e\u091d\u093e \u0915\u0930\u0928\u0947 \u0938\u0947 \u0938\u0939\u092e\u0924 \u0939\u0942\u0901\u0964',
+        submitEnquiry: '\u092a\u0942\u091b\u0924\u093e\u091b \u0938\u093e\u0930\u093e\u0902\u0936 \u092c\u0928\u093e\u090f\u0902',
+        sendWhatsApp: '\u0935\u094d\u0939\u093e\u091f\u094d\u0938\u090f\u092a \u092a\u0930 \u092d\u0947\u091c\u0947\u0902',
+        sendEmail: '\u0908\u092e\u0947\u0932 \u092a\u0930 \u092d\u0947\u091c\u0947\u0902',
+        validationError: '\u0915\u0943\u092a\u092f\u093e \u0938\u092d\u0940 \u0906\u0935\u0936\u094d\u092f\u0915 \u091c\u093e\u0928\u0915\u093e\u0930\u0940 \u092d\u0930\u0947\u0902 \u0914\u0930 \u0938\u0939\u092e\u0924\u093f \u092c\u0949\u0915\u094d\u0938 \u091a\u0941\u0928\u0947\u0902\u0964',
+        summaryPrefix: '\u0938\u093e\u0930\u093e\u0902\u0936 \u0924\u0948\u092f\u093e\u0930:',
+        aboutKicker: '\u0938\u0902\u0938\u094d\u0925\u093e\u0928 \u092a\u0930\u093f\u091a\u092f',
+        aboutHeading: 'B.S.D.L.V.I.C. \u0915\u0947 \u092c\u093e\u0930\u0947 \u092e\u0947\u0902',
+        aboutCopy1: '<strong>\u092c\u093e\u092c\u093e \u0936\u094d\u0930\u0940 \u0926\u0930\u094d\u0936\u0928 \u0932\u093e\u0932 \u0935\u0930\u094d\u092e\u093e \u0907\u0902\u091f\u0930 \u0915\u0949\u0932\u0947\u091c (B.S.D.L.V.I.C.)</strong> \u090f\u0915 \u092f\u0942.\u092a\u0940. \u092c\u094b\u0930\u094d\u0921 \u0938\u0902\u0938\u094d\u0925\u093e\u0928 \u0939\u0948 \u091c\u094b \u0905\u0928\u0941\u0936\u093e\u0938\u0928, \u0938\u0902\u0938\u094d\u0915\u093e\u0930 \u0914\u0930 \u0917\u0941\u0923\u0935\u0924\u094d\u0924\u093e\u092a\u0942\u0930\u094d\u0923 \u0936\u093f\u0915\u094d\u0937\u093e \u0915\u0947 \u0932\u093f\u090f \u0938\u092e\u0930\u094d\u092a\u093f\u0924 \u0939\u0948\u0964',
+        aboutCopy2: '\u092e\u093e\u0927\u094c\u0917\u0902\u091c, \u0939\u0930\u0926\u094b\u0908 \u092e\u0947\u0902 \u0938\u094d\u0925\u093f\u0924 \u0939\u092e\u093e\u0930\u093e \u092a\u0930\u093f\u0938\u0930 \u0935\u094d\u092f\u0935\u0938\u094d\u0925\u093f\u0924 \u0915\u0915\u094d\u0937\u093e \u0936\u093f\u0915\u094d\u0937\u0923 \u0914\u0930 \u0938\u093f\u092e\u094d\u092a\u094d\u0936\u0928 ERP \u092a\u094b\u0930\u094d\u091f\u0932 \u0915\u0940 \u0938\u0941\u0935\u093f\u0927\u093e \u0926\u0947\u0924\u093e \u0939\u0948\u0964',
+        statBoardTitle: '\u092f\u0942.\u092a\u0940. \u092c\u094b\u0930\u094d\u0921',
+        statBoardSub: '\u0939\u093e\u0908\u0938\u094d\u0915\u0942\u0932 \u0914\u0930 \u0907\u0902\u091f\u0930\u092e\u0940\u0921\u093f\u090f\u091f',
+        statErpTitle: '\u0938\u093f\u092e\u094d\u092a\u094d\u0936\u0928 ERP',
+        statErpSub: '\u0935\u093f\u0926\u094d\u092f\u093e\u0930\u094d\u0925\u0940 \u0914\u0930 \u0938\u094d\u091f\u093e\u092b \u092a\u094b\u0930\u094d\u091f\u0932',
+        statLocTitle: '\u092e\u093e\u0927\u094c\u0917\u0902\u091c, \u0939\u0930\u0926\u094b\u0908',
+        statLocSub: '\u092e\u094b\u0939\u0926\u094d\u0926\u0940\u0928\u092a\u0941\u0930 \u0928\u0908\u092c\u0938\u094d\u0924\u0940',
+        statGateTitle: '\u0938\u0940\u0927\u093e \u0917\u0947\u091f\u0935\u0947',
+        statGateSub: '\u0924\u0947\u091c \u0914\u0930 \u0939\u0932\u094d\u0915\u093e \u090f\u0915\u094d\u0938\u0947\u0938',
+        erpKicker: '\u0938\u093f\u092e\u094d\u092a\u094d\u0936\u0928 ERP \u090f\u0915\u0940\u0915\u0930\u0923',
+        erpHeading: '\u0938\u0940\u0927\u0947 ERP \u0932\u0949\u0917\u093f\u0928 \u092a\u094b\u0930\u094d\u091f\u0932',
+        adminCardTitle: '\u090f\u0921\u094d\u092e\u093f\u0928 / \u0936\u093f\u0915\u094d\u0937\u0915 \u0932\u0949\u0917\u093f\u0928',
+        adminCardCopy: '\u0938\u094d\u091f\u093e\u092b \u0930\u093f\u0915\u0949\u0930\u094d\u0921, \u0909\u092a\u0938\u094d\u0925\u093f\u0924\u093f, \u0905\u0902\u0915, \u091f\u093e\u0907\u092e\u091f\u0947\u092c\u0932 \u0914\u0930 \u0938\u0942\u091a\u0928\u093e\u090f\u0902 \u092a\u094d\u0930\u092c\u0902\u0927\u093f\u0924 \u0915\u0930\u0947\u0902\u0964',
+        adminCardCta: '\u090f\u0921\u094d\u092e\u093f\u0928 / \u0936\u093f\u0915\u094d\u0937\u0915 \u092a\u094b\u0930\u094d\u091f\u0932 \u0916\u094b\u0932\u0947\u0902 \u2192',
+        studentCardTitle: '\u0935\u093f\u0926\u094d\u092f\u093e\u0930\u094d\u0925\u0940 \u0932\u0949\u0917\u093f\u0928',
+        studentCardCopy: '\u0926\u0948\u0928\u093f\u0915 \u0909\u092a\u0938\u094d\u0925\u093f\u0924\u093f, \u092a\u0930\u0940\u0915\u094d\u0937\u093e \u0938\u0942\u091a\u0940, \u0930\u093f\u092a\u094b\u0930\u094d\u091f \u0915\u093e\u0930\u094d\u0921 \u0914\u0930 \u0928\u094b\u091f\u093f\u0938 \u0926\u0947\u0916\u0947\u0902\u0964',
+        studentCardCta: '\u0935\u093f\u0926\u094d\u092f\u093e\u0930\u094d\u0925\u0940 \u092a\u094b\u0930\u094d\u091f\u0932 \u0916\u094b\u0932\u0947\u0902 \u2192',
+        acadKicker: '\u0936\u0948\u0915\u094d\u0937\u0923\u093f\u0915 \u0921\u0947\u0938\u094d\u0915',
+        acadHeading: '\u0928\u094b\u091f\u093f\u0938, \u092e\u0949\u0921\u0932 \u092a\u0947\u092a\u0930 \u0914\u0930 \u0938\u0939\u093e\u092f\u0924\u093e',
+        noticeTitle: '\u0935\u093f\u0926\u094d\u092f\u093e\u0932\u092f \u0928\u094b\u091f\u093f\u0938 \u0935 \u092a\u0930\u093f\u092a\u0924\u094d\u0930',
+        noticeCopy: '\u0905\u0935\u0915\u093e\u0936, \u0905\u092d\u093f\u092d\u093e\u0935\u0915 \u092c\u0948\u0920\u0915 \u0914\u0930 \u092a\u0930\u0940\u0915\u094d\u0937\u093e \u0928\u093f\u0930\u094d\u0926\u0947\u0936 \u0926\u0947\u0916\u0947\u0902\u0964',
+        noticeCta: '\u0928\u094b\u091f\u093f\u0938 \u0935 \u092a\u0930\u093f\u092a\u0924\u094d\u0930 \u2192',
+        papersTitle: '\u092f\u0942.\u092a\u0940. \u092c\u094b\u0930\u094d\u0921 \u092e\u0949\u0921\u0932 \u092a\u0947\u092a\u0930',
+        papersCopy: '\u0915\u0915\u094d\u0937\u093e 9 \u0938\u0947 12 \u0915\u0947 \u0932\u093f\u090f \u0938\u093f\u0932\u0947\u092c\u0938, \u092e\u0949\u0921\u0932 \u092a\u0947\u092a\u0930 \u0914\u0930 \u092a\u094d\u0930\u0948\u0915\u094d\u091f\u093f\u0938 \u0938\u0947\u091f\u0964',
+        papersCta: '\u092e\u0949\u0921\u0932 \u092a\u0947\u092a\u0930 \u2192',
+        supportTitle: '\u0915\u093e\u0930\u094d\u092f\u093e\u0932\u092f \u0935 ERP \u0939\u0947\u0932\u094d\u092a\u0921\u0947\u0938\u094d\u0915',
+        supportCopy: '\u0932\u0949\u0917\u093f\u0928, \u092a\u094d\u0930\u0935\u0947\u0936 \u092f\u093e TC \u0938\u0939\u093e\u092f\u0924\u093e \u0915\u0947 \u0932\u093f\u090f \u0915\u0949\u0932\u0947\u091c \u0915\u093e\u0930\u094d\u092f\u093e\u0932\u092f \u0938\u0947 \u0938\u0902\u092a\u0930\u094d\u0915 \u0915\u0930\u0947\u0902\u0964',
+        supportCta: 'bsdlvhs@gmail.com \u092a\u0930 \u0908\u092e\u0947\u0932 \u0915\u0930\u0947\u0902',
+        footerContactTitle: '\u0906\u0927\u093f\u0915\u093e\u0930\u093f\u0915 \u0938\u0902\u092a\u0930\u094d\u0915',
+        footerNoticeTitle: '\u092a\u094b\u0930\u094d\u091f\u0932 \u0938\u0942\u091a\u0928\u093e',
+        footerNoticeCopy: '\u0915\u0947\u0935\u0932 \u0905\u0927\u093f\u0915\u0943\u0924 ERP \u092a\u094d\u0930\u0935\u0947\u0936\u0964',
+        footerRights: '\u0938\u0930\u094d\u0935\u093e\u0927\u093f\u0915\u0930 \u0938\u0941\u0930\u0915\u094d\u0937\u093f\u0924\u0964',
+        helpHeader: 'B.S.D.L.V.I.C. \u0924\u094d\u0930\u0941\u0930\u0902\u0924 \u0938\u0939\u093e\u092f\u0924\u093e',
+        helpFab: '\u0938\u0939\u093e\u0924\u093e \u0935 ERP'
+      }
+    };
+
+    let currentLang = 'en';
+
+    function setLanguage(lang) {
+      currentLang = I18N[lang] ? lang : 'en';
+      document.documentElement.lang = currentLang;
+
+      const selectEl = document.getElementById('lang-select');
+      if (selectEl && selectEl.value !== currentLang) {
+        selectEl.value = currentLang;
+      }
+
+      const dict = I18N[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (key && Object.prototype.hasOwnProperty.call(dict, key)) {
+          el.innerHTML = dict[key];
+        }
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (key && Object.prototype.hasOwnProperty.call(dict, key)) {
+          el.setAttribute('placeholder', dict[key]);
+        }
+      });
+    }
+
+    // Mobile navigation drawer toggle
+    function toggleNav() {
+      const nav = document.getElementById('primary-nav');
+      const btn = document.querySelector('.menu-toggle');
+      if (!nav || !btn) return;
+      const open = nav.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', String(open));
+    }
+
+    // Floating help panel toggle
+    function toggleHelp(forceState) {
+      const panel = document.getElementById('help-panel');
+      const fab = document.querySelector('.help-fab');
+      if (!panel || !fab) return;
+      const nextState = typeof forceState === 'boolean' ? forceState : !panel.classList.contains('is-open');
+      panel.classList.toggle('is-open', nextState);
+      fab.setAttribute('aria-expanded', String(nextState));
+    }
+
+    // Build WhatsApp and mailto inquiry summary without backend or payment gateway
+    document.addEventListener('DOMContentLoaded', () => {
+      const yearEl = document.getElementById('year');
+      if (yearEl) {
+        yearEl.textContent = String(new Date().getFullYear());
+      }
+
+      const form = document.getElementById('admission-form');
+      if (!form) return;
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+
+        const year = document.getElementById('academic-year').value;
+        const reservation = document.getElementById('reservation-type').value;
+        const studentClass = document.getElementById('student-class').value.trim();
+        const studentName = document.getElementById('student-name').value.trim();
+        const parentEmail = document.getElementById('parent-email').value.trim();
+        const parentMobile = document.getElementById('parent-mobile').value.trim();
+        const consent = document.getElementById('consent-check').checked;
+
+        const summaryBox = document.getElementById('enquiry-summary');
+        const summaryText = document.getElementById('summary-text');
+        const waLink = document.getElementById('wa-share-link');
+        const mailLink = document.getElementById('mail-share-link');
+
+        if (!studentClass || !studentName || !parentMobile || !consent) {
+          summaryBox.classList.add('is-visible');
+          summaryText.textContent = I18N[currentLang].validationError;
+          waLink.style.display = 'none';
+          mailLink.style.display = 'none';
+          return;
+        }
+
+        const lines = [
+          'B.S.D.L.V.I.C. Admission Enquiry',
+          'Academic Year: ' + year,
+          'Reservation: ' + reservation,
+          'Class: ' + studentClass,
+          'Student Name: ' + studentName,
+          'Parent Mobile: ' + parentMobile,
+          'Parent Email: ' + (parentEmail || 'Not provided'),
+          'Campus: MOHADDINPUR NAIBASTI MADHOGANJ HARDOI'
+        ];
+        const message = lines.join('\n');
+
+        summaryText.innerHTML =
+          '<strong>' + I18N[currentLang].summaryPrefix + '</strong> ' +
+          studentName + ' (' + studentClass + ', ' + year + ', ' + reservation + ')';
+        waLink.style.display = 'inline-block';
+        mailLink.style.display = 'inline-block';
+        waLink.href = 'https://wa.me/?text=' + encodeURIComponent(message);
+        mailLink.href =
+          'mailto:bsdlvhs@gmail.com?subject=' +
+          encodeURIComponent('Admission Enquiry ' + year + ' - ' + studentName) +
+          '&body=' +
+          encodeURIComponent(message);
+
+        summaryBox.classList.add('is-visible');
+      });
+    });
+  </script>
+</body>
+</html>
