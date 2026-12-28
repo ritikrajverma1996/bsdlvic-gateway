@@ -16,10 +16,9 @@
     .hero-card { background: #fff; border: 1px solid var(--border); border-top: 4px solid var(--navy); border-radius: 12px; padding: 28px; text-align: center; margin-bottom: 24px; }
     h1, h2 { color: var(--navy); }
     .btn { background: var(--crimson); color: #fff; border: none; padding: 12px 22px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 15px; }
-    .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
     .choice-box { display: none; background: #fff; border: 2px solid var(--navy); border-radius: 12px; padding: 24px; margin-bottom: 24px; }
     .choice-box.open { display: block; }
-    .choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 14px; }
+    .choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
     .choice-btn { padding: 18px; border-radius: 10px; border: 2px solid var(--navy); background: var(--cream); color: var(--navy); font-size: 16px; font-weight: 800; cursor: pointer; }
     .choice-btn.active { background: var(--crimson); color: #fff; border-color: var(--crimson); }
     .cert-panel { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 24px; display: none; }
@@ -54,7 +53,6 @@
     </section>
 
     <section id="choiceBox" class="choice-box">
-      <h2>Kaunsa Certificate Chahiye?</h2>
       <div class="choice-grid">
         <button type="button" class="choice-btn" data-type="Transfer Certificate">Transfer Certificate</button>
         <button type="button" class="choice-btn" data-type="Character Certificate">Character Certificate</button>
