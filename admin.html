@@ -10,20 +10,20 @@
     body { margin: 0; background: var(--bg); color: var(--text); }
     header { background: var(--navy); color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid var(--crimson); }
     header h1 { margin: 0; font-size: 18px; }
-    .container { max-width: 1080px; margin: 24px auto; padding: 0 16px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+    .container { max-width: 1120px; margin: 24px auto; padding: 0 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 20px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
     label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
     input, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; font-size: 14px; }
-    button { background: var(--navy); color: #fff; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    button { background: var(--navy); color: #fff; border: none; padding: 9px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
     button.primary { background: var(--crimson); }
     button.danger { background: #b91c1c; padding: 6px 10px; font-size: 12px; }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .list-item { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-top: 12px; }
+    .list-item { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .actions { display: flex; gap: 8px; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin-top: 12px; }
     .gallery-card { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #fafafa; }
-    .gallery-card img { width: 100%; height: 120px; object-fit: cover; display: block; }
-    .gallery-card .meta { padding: 8px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .gallery-card img { width: 100%; height: 115px; object-fit: cover; display: block; }
+    .gallery-card .meta { padding: 8px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
     .status { font-size: 13px; margin-top: 8px; color: var(--navy); font-weight: 600; }
     .hidden { display: none; }
   </style>
@@ -35,13 +35,11 @@
   </header>
 
   <div class="container">
-    <div id="loginCard" class="card" style="max-width: 420px; margin: 40px auto;">
-      <h2 style="margin-top:0;">Admin Login</h2>
+    <div id="loginCard" class="card" style="max-width:420px;margin:40px auto;">
+      <h2>Admin Login</h2>
       <form id="loginForm">
-        <label>Email</label>
-        <input type="email" id="email" required placeholder="admin@bsdlv.in" />
-        <label>Password</label>
-        <input type="password" id="password" required placeholder="••••••••" />
+        <label>Email</label><input type="email" id="email" required />
+        <label>Password</label><input type="password" id="password" required />
         <button type="submit" class="primary" style="width:100%;">Sign In</button>
       </form>
       <div id="loginStatus" class="status"></div>
@@ -50,39 +48,36 @@
     <div id="dashboard" class="hidden">
       <div class="grid">
         <div class="card">
-          <h2 style="margin-top:0;">Add Notice</h2>
+          <h2>Add Notice</h2>
           <form id="noticeForm">
-            <label>Title</label>
-            <input type="text" id="noticeTitle" required placeholder="Winter Vacation / Exam Schedule" />
-            <label>Date</label>
-            <input type="date" id="noticeDate" required />
-            <label>Description</label>
-            <textarea id="noticeDesc" rows="3" required placeholder="Notice details..."></textarea>
+            <label>Title</label><input type="text" id="noticeTitle" required />
+            <label>Date</label><input type="date" id="noticeDate" required />
+            <label>Description</label><textarea id="noticeDesc" rows="3" required></textarea>
             <button type="submit" class="primary">Publish Notice</button>
           </form>
           <div id="noticeStatus" class="status"></div>
-          <h3 style="margin-top:20px;">Active Notices</h3>
           <div id="noticeList"></div>
         </div>
 
         <div class="card">
-          <h2 style="margin-top:0;">Upload Gallery Photo</h2>
+          <h2>Upload Gallery Photo</h2>
           <form id="galleryForm">
-            <label>Caption</label>
-            <input type="text" id="photoCaption" required placeholder="Annual Sports Day" />
-            <label>Select Image</label>
-            <input type="file" id="photoFile" accept="image/*" required />
+            <label>Caption</label><input type="text" id="photoCaption" required />
+            <label>Select Image</label><input type="file" id="photoFile" accept="image/*" required />
             <button type="submit" class="primary" id="uploadBtn">Upload to Cloudinary</button>
           </form>
           <div id="galleryStatus" class="status"></div>
-          <h3 style="margin-top:20px;">Gallery Photos</h3>
           <div id="galleryList" class="gallery-grid"></div>
         </div>
       </div>
 
       <div class="card">
-        <h2 style="margin-top:0;">Birthday CSV Sync (Firestore)</h2>
-        <p style="font-size:13px;color:#555;margin-top:0;">Columns: <code>name,class,dob_mmdd,wish</code> (no full DOB or phone).</p>
+        <h2>Certificate Requests (Transfer &amp; Character PDF)</h2>
+        <div id="certList"><p style="font-size:13px;color:#555;">No requests yet.</p></div>
+      </div>
+
+      <div class="card">
+        <h2>Birthday CSV Sync</h2>
         <input type="file" id="bdayCsvFile" accept=".csv,text/csv" />
         <button type="button" class="primary" id="importBdayBtn">Import Birthdays</button>
         <div id="bdayStatus" class="status"></div>
@@ -90,7 +85,7 @@
       </div>
 
       <div class="card">
-        <h2 style="margin-top:0;">Admission Enquiries</h2>
+        <h2>Admission Enquiries</h2>
         <div id="enquiryList"><p style="font-size:13px;color:#555;">No enquiries yet.</p></div>
       </div>
     </div>
@@ -110,168 +105,137 @@
       appId: "1:865936318782:web:e8bd3783968c97f0eccc6f",
       measurementId: "G-BXMKFKWRBY"
     };
-
-    const CLOUDINARY_CLOUD_NAME = "hvbew0g8";
-    const CLOUDINARY_UPLOAD_PRESET = "bsdlv_gallery";
-
+    const CLOUD_NAME = "hvbew0g8", PRESET = "bsdlv_gallery";
     const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
+    const auth = getAuth(app), db = getFirestore(app);
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 
-    const loginCard = document.getElementById("loginCard");
-    const dashboard = document.getElementById("dashboard");
-    const logoutBtn = document.getElementById("logoutBtn");
-    const loginStatus = document.getElementById("loginStatus");
-
-    let unsubNotices = null, unsubGallery = null, unsubEnquiries = null, unsubBirthdays = null;
-
+    let unsubs = [];
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       loginStatus.textContent = "Signing in...";
-      try {
-        await signInWithEmailAndPassword(auth, email.value.trim(), password.value);
-        loginStatus.textContent = "";
-      } catch (err) {
-        loginStatus.textContent = "Login failed: " + err.message;
-      }
+      try { await signInWithEmailAndPassword(auth, email.value.trim(), password.value); loginStatus.textContent = ""; }
+      catch (err) { loginStatus.textContent = "Login failed: " + err.message; }
     });
-
     logoutBtn.addEventListener("click", () => signOut(auth));
 
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        loginCard.classList.add("hidden");
-        dashboard.classList.remove("hidden");
-        logoutBtn.classList.remove("hidden");
-        startListeners();
-      } else {
-        loginCard.classList.remove("hidden");
-        dashboard.classList.add("hidden");
-        logoutBtn.classList.add("hidden");
-        [unsubNotices, unsubGallery, unsubEnquiries, unsubBirthdays].forEach((fn) => fn && fn());
-      }
-    });
-
-    function startListeners() {
-      unsubNotices = onSnapshot(query(collection(db, "notices"), orderBy("createdAt", "desc")), (snap) => {
-        const list = document.getElementById("noticeList");
-        list.innerHTML = "";
-        snap.forEach((d) => {
-          const data = d.data();
-          const row = document.createElement("div");
-          row.className = "list-item";
-          row.innerHTML = `<div><strong>${escapeHtml(data.title)}</strong> <small>(${escapeHtml(data.date || "")})</small><div style="font-size:13px;color:#555;">${escapeHtml(data.description || "")}</div></div><button class="danger">Delete</button>`;
-          row.querySelector("button").onclick = () => deleteDoc(doc(db, "notices", d.id));
-          list.appendChild(row);
-        });
-      });
-
-      unsubGallery = onSnapshot(query(collection(db, "gallery"), orderBy("createdAt", "desc")), (snap) => {
-        const list = document.getElementById("galleryList");
-        list.innerHTML = "";
-        snap.forEach((d) => {
-          const data = d.data();
-          const card = document.createElement("div");
-          card.className = "gallery-card";
-          card.innerHTML = `<img src="${escapeHtml(data.imageUrl)}" alt="${escapeHtml(data.caption || "Gallery")}" /><div class="meta"><span>${escapeHtml(data.caption || "")}</span><button class="danger">Del</button></div>`;
-          card.querySelector("button").onclick = () => deleteDoc(doc(db, "gallery", d.id));
-          list.appendChild(card);
-        });
-      });
-
-      unsubBirthdays = onSnapshot(collection(db, "birthdays"), (snap) => {
-        const list = document.getElementById("bdayList");
-        list.innerHTML = "";
-        snap.forEach((d) => {
-          const data = d.data();
-          const row = document.createElement("div");
-          row.className = "list-item";
-          row.innerHTML = `<div><strong>${escapeHtml(data.name)}</strong> (${escapeHtml(data.class || "")}) — <small>${escapeHtml(data.dob_mmdd || "")}</small></div><button class="danger">Del</button>`;
-          row.querySelector("button").onclick = () => deleteDoc(doc(db, "birthdays", d.id));
-          list.appendChild(row);
-        });
-      });
-
-      unsubEnquiries = onSnapshot(query(collection(db, "enquiries"), orderBy("createdAt", "desc")), (snap) => {
-        const list = document.getElementById("enquiryList");
-        if (snap.empty) {
-          list.innerHTML = '<p style="font-size:13px;color:#555;">No enquiries yet.</p>';
-          return;
-        }
-        list.innerHTML = "";
-        snap.forEach((d) => {
-          const data = d.data();
-          const row = document.createElement("div");
-          row.className = "list-item";
-          row.innerHTML = `<div><strong>${escapeHtml(data.studentName)}</strong> (${escapeHtml(data.studentClass)}) — <a href="tel:${escapeHtml(data.phone)}">${escapeHtml(data.phone)}</a><div style="font-size:13px;color:#555;">${escapeHtml(data.message || "")}</div></div><button class="danger">Delete</button>`;
-          row.querySelector("button").onclick = () => deleteDoc(doc(db, "enquiries", d.id));
-          list.appendChild(row);
-        });
-      });
+    function openCertificatePdf(d) {
+      const w = window.open("", "_blank");
+      w.document.write(`<!DOCTYPE html><html><head><title>${esc(d.certificateType)} - ${esc(d.studentName)}</title>
+      <style>body{font-family:Georgia,serif;padding:40px;color:#111}.box{border:4px double #0a2540;padding:32px;max-width:760px;margin:0 auto}
+      h1{text-align:center;color:#0a2540;margin:0;font-size:24px}p.sub{text-align:center;margin:4px 0 24px;font-size:13px}
+      h2{text-align:center;text-decoration:underline;color:#c81e2b;margin-bottom:24px}table{width:100%;border-collapse:collapse;font-size:16px}
+      td{padding:10px 6px;border-bottom:1px solid #ddd}.sig{display:flex;justify-content:space-between;margin-top:70px;font-weight:bold}</style></head>
+      <body><div class="box"><h1>B.S.D.L.V.I.C.</h1><p class="sub">Baba Shri Darshan Lal Verma Inter College • Mohaddinpur Naibasti, Madhoganj, Hardoi (U.P.)</p>
+      <h2>${esc(d.certificateType)}</h2><table>
+      <tr><td><strong>Student Name</strong></td><td>${esc(d.studentName)}</td></tr>
+      <tr><td><strong>Father's Name</strong></td><td>${esc(d.fatherName)}</td></tr>
+      <tr><td><strong>Mother's Name</strong></td><td>${esc(d.motherName)}</td></tr>
+      <tr><td><strong>Date of Birth</strong></td><td>${esc(d.dob)}</td></tr>
+      <tr><td><strong>Class</strong></td><td>${esc(d.studentClass)}</td></tr>
+      <tr><td><strong>Address</strong></td><td>${esc(d.address)}</td></tr>
+      <tr><td><strong>Reason / Remarks</strong></td><td>${esc(d.reason || "—")}</td></tr>
+      </table><div class="sig"><span>Clerk / Office</span><span>Principal Signature &amp; Seal</span></div></div>
+      <script>window.onload=()=>window.print();<\/script></body></html>`);
+      w.document.close();
     }
 
-    document.getElementById("importBdayBtn").addEventListener("click", async () => {
-      const file = document.getElementById("bdayCsvFile").files[0];
-      const status = document.getElementById("bdayStatus");
-      if (!file) { status.textContent = "Please choose a CSV file."; return; }
-      status.textContent = "Importing...";
-      const text = await file.text();
-      const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-      const headers = lines[0].split(",").map((h) => h.trim().toLowerCase());
-      const iName = headers.indexOf("name"), iClass = headers.indexOf("class"), iDob = headers.indexOf("dob_mmdd"), iWish = headers.indexOf("wish");
-      let count = 0;
-      for (const line of lines.slice(1)) {
-        const cols = line.split(",").map((c) => c.trim());
-        const name = cols[iName] || "", dob_mmdd = (cols[iDob] || "").slice(-5);
-        if (!name || !dob_mmdd) continue;
-        await addDoc(collection(db, "birthdays"), { name, class: cols[iClass] || "", dob_mmdd, wish: cols[iWish] || "Happy Birthday!" });
-        count++;
-      }
-      status.textContent = `Imported ${count} birthday entries.`;
+    onAuthStateChanged(auth, (user) => {
+      unsubs.forEach((fn) => fn()); unsubs = [];
+      if (!user) { loginCard.classList.remove("hidden"); dashboard.classList.add("hidden"); logoutBtn.classList.add("hidden"); return; }
+      loginCard.classList.add("hidden"); dashboard.classList.remove("hidden"); logoutBtn.classList.remove("hidden");
+
+      unsubs.push(onSnapshot(query(collection(db, "notices"), orderBy("createdAt", "desc")), (snap) => {
+        noticeList.innerHTML = "";
+        snap.forEach((d) => {
+          const x = d.data(), row = document.createElement("div");
+          row.className = "list-item";
+          row.innerHTML = `<div><strong>${esc(x.title)}</strong> <small>(${esc(x.date || "")})</small></div><button class="danger">Delete</button>`;
+          row.querySelector("button").onclick = () => deleteDoc(doc(db, "notices", d.id));
+          noticeList.appendChild(row);
+        });
+      }));
+
+      unsubs.push(onSnapshot(query(collection(db, "gallery"), orderBy("createdAt", "desc")), (snap) => {
+        galleryList.innerHTML = "";
+        snap.forEach((d) => {
+          const x = d.data(), card = document.createElement("div");
+          card.className = "gallery-card";
+          card.innerHTML = `<img src="${esc(x.imageUrl)}" /><div class="meta"><span>${esc(x.caption || "")}</span><button class="danger">Del</button></div>`;
+          card.querySelector("button").onclick = () => deleteDoc(doc(db, "gallery", d.id));
+          galleryList.appendChild(card);
+        });
+      }));
+
+      unsubs.push(onSnapshot(query(collection(db, "certificates"), orderBy("createdAt", "desc")), (snap) => {
+        certList.innerHTML = snap.empty ? '<p style="font-size:13px;color:#555;">No requests yet.</p>' : "";
+        snap.forEach((d) => {
+          const x = d.data(), row = document.createElement("div");
+          row.className = "list-item";
+          row.innerHTML = `<div><strong>${esc(x.certificateType)}</strong> — ${esc(x.studentName)} (${esc(x.studentClass)})<div style="font-size:12.5px;color:#555;">F: ${esc(x.fatherName)} | M: ${esc(x.motherName)} | DOB: ${esc(x.dob)} | ${esc(x.address)}</div></div><div class="actions"><button class="primary pdf-btn">Download PDF</button><button class="danger del-btn">Delete</button></div>`;
+          row.querySelector(".pdf-btn").onclick = () => openCertificatePdf(x);
+          row.querySelector(".del-btn").onclick = () => deleteDoc(doc(db, "certificates", d.id));
+          certList.appendChild(row);
+        });
+      }));
+
+      unsubs.push(onSnapshot(collection(db, "birthdays"), (snap) => {
+        bdayList.innerHTML = "";
+        snap.forEach((d) => {
+          const x = d.data(), row = document.createElement("div");
+          row.className = "list-item";
+          row.innerHTML = `<div><strong>${esc(x.name)}</strong> (${esc(x.class || "")}) — ${esc(x.dob_mmdd || "")}</div><button class="danger">Del</button>`;
+          row.querySelector("button").onclick = () => deleteDoc(doc(db, "birthdays", d.id));
+          bdayList.appendChild(row);
+        });
+      }));
+
+      unsubs.push(onSnapshot(query(collection(db, "enquiries"), orderBy("createdAt", "desc")), (snap) => {
+        enquiryList.innerHTML = snap.empty ? '<p style="font-size:13px;color:#555;">No enquiries yet.</p>' : "";
+        snap.forEach((d) => {
+          const x = d.data(), row = document.createElement("div");
+          row.className = "list-item";
+          row.innerHTML = `<div><strong>${esc(x.studentName)}</strong> (${esc(x.studentClass)}) — ${esc(x.phone)}</div><button class="danger">Delete</button>`;
+          row.querySelector("button").onclick = () => deleteDoc(doc(db, "enquiries", d.id));
+          enquiryList.appendChild(row);
+        });
+      }));
     });
 
     document.getElementById("noticeForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const status = document.getElementById("noticeStatus");
-      status.textContent = "Publishing...";
-      try {
-        await addDoc(collection(db, "notices"), {
-          title: noticeTitle.value.trim(), date: noticeDate.value, description: noticeDesc.value.trim(), createdAt: serverTimestamp()
-        });
-        e.target.reset();
-        status.textContent = "Notice published!";
-      } catch (err) { status.textContent = "Error: " + err.message; }
+      await addDoc(collection(db, "notices"), { type: "notice", title: noticeTitle.value.trim(), date: noticeDate.value, description: noticeDesc.value.trim(), createdAt: serverTimestamp() });
+      e.target.reset(); noticeStatus.textContent = "Notice published!";
     });
 
     document.getElementById("galleryForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const status = document.getElementById("galleryStatus");
-      const btn = document.getElementById("uploadBtn");
-      const file = photoFile.files[0];
-      if (!file) return;
-      btn.disabled = true;
-      status.textContent = "Uploading image...";
+      const file = photoFile.files[0]; if (!file) return;
+      uploadBtn.disabled = true; galleryStatus.textContent = "Uploading...";
       try {
-        const formData = new FormData();
-        formData.append("file", file);
-        formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
-        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, { method: "POST", body: formData });
-        const cloudData = await res.json();
-        if (!res.ok) throw new Error(cloudData.error?.message || "Upload failed");
-        await addDoc(collection(db, "gallery"), {
-          caption: photoCaption.value.trim(), imageUrl: cloudData.secure_url, publicId: cloudData.public_id, createdAt: serverTimestamp()
-        });
-        e.target.reset();
-        status.textContent = "Photo added to gallery!";
-      } catch (err) { status.textContent = "Error: " + err.message; }
-      finally { btn.disabled = false; }
+        const fd = new FormData(); fd.append("file", file); fd.append("upload_preset", PRESET);
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, { method: "POST", body: fd });
+        const data = await res.json(); if (!res.ok) throw new Error(data.error?.message || "Upload failed");
+        await addDoc(collection(db, "gallery"), { caption: photoCaption.value.trim(), imageUrl: data.secure_url, createdAt: serverTimestamp() });
+        e.target.reset(); galleryStatus.textContent = "Photo added!";
+      } catch (err) { galleryStatus.textContent = "Error: " + err.message; }
+      finally { uploadBtn.disabled = false; }
     });
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
+    document.getElementById("importBdayBtn").addEventListener("click", async () => {
+      const file = bdayCsvFile.files[0]; if (!file) return;
+      const lines = (await file.text()).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const h = lines[0].split(",").map((x) => x.trim().toLowerCase());
+      const iN = h.indexOf("name"), iC = h.indexOf("class"), iD = h.indexOf("dob_mmdd"), iW = h.indexOf("wish");
+      let count = 0;
+      for (const l of lines.slice(1)) {
+        const c = l.split(",").map((x) => x.trim());
+        if (!c[iN] || !c[iD]) continue;
+        await addDoc(collection(db, "birthdays"), { name: c[iN], class: c[iC] || "", dob_mmdd: c[iD].slice(-5), wish: c[iW] || "Happy Birthday!" });
+        count++;
+      }
+      bdayStatus.textContent = `Imported ${count} entries.`;
+    });
   </script>
 </body>
 </html>
