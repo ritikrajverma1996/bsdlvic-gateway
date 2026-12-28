@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Faculty &amp; Certificates | B.S.D.L.V.I.C.</title>
+  <style>
+    :root { --navy: #0a2540; --crimson: #c81e2b; --cream: #f8f5f0; --border: #dde3ec; --text: #1c2430; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--cream); color: var(--text); line-height: 1.6; }
+    header { background: var(--navy); color: #fff; padding: 14px 20px; border-bottom: 4px solid var(--crimson); }
+    .nav-wrap { max-width: 1120px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    nav a { color: #fff; text-decoration: none; font-weight: 600; font-size: 14px; padding: 6px 10px; border-radius: 6px; }
+    nav a.cert-link { background: var(--crimson); }
+    .wrap { max-width: 1040px; margin: 32px auto; padding: 0 20px; }
+    .head-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    h1, h2 { color: var(--navy); }
+    .btn { background: var(--crimson); color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; margin-bottom: 32px; }
+    .card { background: #fff; border: 1px solid var(--border); border-top: 4px solid var(--navy); border-radius: 10px; padding: 18px; }
+    .cert-panel { background: #fff; border: 2px solid var(--navy); border-radius: 12px; padding: 24px; display: none; }
+    .cert-panel.open { display: block; }
+    .tabs { display: flex; gap: 10px; margin: 14px 0 18px; flex-wrap: wrap; }
+    .tabs button.active { background: var(--crimson); color: #fff; border-color: var(--crimson); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    label { display: block; font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+    input, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; }
+    .full { grid-column: 1 / -1; }
+    #status { margin-top: 12px; font-weight: 700; color: var(--navy); }
+    @media (max-width: 680px) { .form-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <strong>B.S.D.L.V.I.C.</strong>
+      <nav>
+        <a href="/index.html">Home</a>
+        <a href="/about.html">About</a>
+        <a href="/admission.html">Admissions</a>
+        <a href="/faculty.html">Faculty</a>
+        <a href="#certificate-section" class="cert-link" id="navCertBtn">Certificate</a>
+        <a href="/admin.html">Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="head-row">
+      <h1>Faculty &amp; Staff</h1>
+      <button type="button" class="btn" id="openCertBtn">Certificate</button>
+    </div>
+
+    <div class="grid">
+      <div class="card"><h3>Principal</h3><p>Baba Shri Darshan Lal Verma Inter College</p></div>
+      <div class="card"><h3>Ritik Raj Verma</h3><p>Educator • Mathematics &amp; Science</p></div>
+      <div class="card"><h3>Faculty Member</h3><p>Hindi &amp; Social Science</p></div>
+    </div>
+
+    <section id="certificate-section" class="cert-panel">
+      <h2>Certificate Request Form</h2>
+      <p style="color:#5a6778;font-size:14px;">Transfer Certificate ya Character Certificate chunein. Submit hone ke baad Admin Panel se PDF download ho jayega.</p>
+      <div class="tabs">
+        <button type="button" class="btn active" data-type="Transfer Certificate">Transfer Certificate</button>
+        <button type="button" class="btn btn-outline" data-type="Character Certificate">Character Certificate</button>
+      </div>
+      <form id="certForm">
+        <input type="hidden" id="certType" value="Transfer Certificate" />
+        <div class="form-grid">
+          <div><label>Student Name</label><input type="text" id="studentName" required /></div>
+          <div><label>Father's Name</label><input type="text" id="fatherName" required /></div>
+          <div><label>Mother's Name</label><input type="text" id="motherName" required /></div>
+          <div><label>Date of Birth (DOB)</label><input type="date" id="dob" required /></div>
+          <div><label>Class</label><input type="text" id="studentClass" required placeholder="e.g. Class 10" /></div>
+          <div><label>Reason / Remarks</label><input type="text" id="reason" placeholder="Optional" /></div>
+          <div class="full"><label>Address</label><textarea id="address" rows="2" required></textarea></div>
+        </div>
+        <button type="submit" class="btn" style="margin-top:16px;">Submit Certificate Request</button>
+      </form>
+      <div id="status"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBcXBzkm819Bezx6uX4zW_GATx0Xqqzva4",
+      authDomain: "bsdlvic-portal.firebaseapp.com",
+      projectId: "bsdlvic-portal",
+      storageBucket: "bsdlvic-portal.firebasestorage.app",
+      messagingSenderId: "865936318782",
+      appId: "1:865936318782:web:e8bd3783968c97f0eccc6f",
+      measurementId: "G-BXMKFKWRBY"
+    };
+    const db = getFirestore(initializeApp(firebaseConfig));
+
+    const panel = document.getElementById("certificate-section");
+    const openPanel = () => { panel.classList.add("open"); panel.scrollIntoView({ behavior: "smooth" }); };
+    document.getElementById("openCertBtn").addEventListener("click", openPanel);
+    document.getElementById("navCertBtn").addEventListener("click", (e) => { e.preventDefault(); openPanel(); });
+
+    const tabBtns = document.querySelectorAll(".tabs button");
+    tabBtns.forEach((btn) => btn.addEventListener("click", () => {
+      tabBtns.forEach((b) => { b.classList.remove("active"); b.classList.add("btn-outline"); });
+      btn.classList.add("active");
+      btn.classList.remove("btn-outline");
+      document.getElementById("certType").value = btn.dataset.type;
+    }));
+
+    document.getElementById("certForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const st = document.getElementById("status");
+      st.textContent = "Submitting...";
+      try {
+        await addDoc(collection(db, "certificates"), {
+          certificateType: certType.value,
+          studentName: studentName.value.trim(),
+          fatherName: fatherName.value.trim(),
+          motherName: motherName.value.trim(),
+          dob: dob.value,
+          studentClass: studentClass.value.trim(),
+          address: address.value.trim(),
+          reason: reason.value.trim(),
+          createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        st.textContent = "Request saved! Admin panel se ab PDF download ho sakta hai.";
+      } catch (err) { st.textContent = "Error: " + err.message; }
+    });
+  </script>
+</body>
+</html>
