@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Faculty &amp; Certificates | B.S.D.L.V.I.C.</title>
+  <title>Certificates | B.S.D.L.V.I.C.</title>
   <style>
     :root { --navy: #0a2540; --crimson: #c81e2b; --cream: #f8f5f0; --border: #dde3ec; --text: #1c2430; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
@@ -12,18 +12,19 @@
     .nav-wrap { max-width: 1120px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
     nav a { color: #fff; text-decoration: none; font-weight: 600; font-size: 14px; padding: 6px 10px; border-radius: 6px; }
     nav a.cert-link { background: var(--crimson); }
-    .wrap { max-width: 1040px; margin: 32px auto; padding: 0 20px; }
-    .head-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    .wrap { max-width: 960px; margin: 36px auto; padding: 0 20px; }
+    .hero-card { background: #fff; border: 1px solid var(--border); border-top: 4px solid var(--navy); border-radius: 12px; padding: 28px; text-align: center; margin-bottom: 24px; }
     h1, h2 { color: var(--navy); }
-    .btn { background: var(--crimson); color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .btn { background: var(--crimson); color: #fff; border: none; padding: 12px 22px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 15px; }
     .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; margin-bottom: 32px; }
-    .card { background: #fff; border: 1px solid var(--border); border-top: 4px solid var(--navy); border-radius: 10px; padding: 18px; }
-    .cert-panel { background: #fff; border: 2px solid var(--navy); border-radius: 12px; padding: 24px; display: none; }
+    .choice-box { display: none; background: #fff; border: 2px solid var(--navy); border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+    .choice-box.open { display: block; }
+    .choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 14px; }
+    .choice-btn { padding: 18px; border-radius: 10px; border: 2px solid var(--navy); background: var(--cream); color: var(--navy); font-size: 16px; font-weight: 800; cursor: pointer; }
+    .choice-btn.active { background: var(--crimson); color: #fff; border-color: var(--crimson); }
+    .cert-panel { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 24px; display: none; }
     .cert-panel.open { display: block; }
-    .tabs { display: flex; gap: 10px; margin: 14px 0 18px; flex-wrap: wrap; }
-    .tabs button.active { background: var(--crimson); color: #fff; border-color: var(--crimson); }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
     label { display: block; font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
     input, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; }
     .full { grid-column: 1 / -1; }
@@ -39,32 +40,29 @@
         <a href="/index.html">Home</a>
         <a href="/about.html">About</a>
         <a href="/admission.html">Admissions</a>
-        <a href="/faculty.html">Faculty</a>
-        <a href="#certificate-section" class="cert-link" id="navCertBtn">Certificate</a>
+        <a href="/faculty.html" class="cert-link">Certificate</a>
         <a href="/admin.html">Admin</a>
       </nav>
     </div>
   </header>
 
   <main class="wrap">
-    <div class="head-row">
-      <h1>Faculty &amp; Staff</h1>
-      <button type="button" class="btn" id="openCertBtn">Certificate</button>
-    </div>
+    <section class="hero-card">
+      <h1>Certificate Request</h1>
+      <p style="color:#5a6778;margin:8px 0 18px;">Baba Shri Darshan Lal Verma Inter College, Hardoi</p>
+      <button type="button" class="btn" id="startCertBtn">Certificate</button>
+    </section>
 
-    <div class="grid">
-      <div class="card"><h3>Principal</h3><p>Baba Shri Darshan Lal Verma Inter College</p></div>
-      <div class="card"><h3>Ritik Raj Verma</h3><p>Educator • Mathematics &amp; Science</p></div>
-      <div class="card"><h3>Faculty Member</h3><p>Hindi &amp; Social Science</p></div>
-    </div>
+    <section id="choiceBox" class="choice-box">
+      <h2>Kaunsa Certificate Chahiye?</h2>
+      <div class="choice-grid">
+        <button type="button" class="choice-btn" data-type="Transfer Certificate">Transfer Certificate</button>
+        <button type="button" class="choice-btn" data-type="Character Certificate">Character Certificate</button>
+      </div>
+    </section>
 
     <section id="certificate-section" class="cert-panel">
-      <h2>Certificate Request Form</h2>
-      <p style="color:#5a6778;font-size:14px;">Transfer Certificate ya Character Certificate chunein. Submit hone ke baad Admin Panel se PDF download ho jayega.</p>
-      <div class="tabs">
-        <button type="button" class="btn active" data-type="Transfer Certificate">Transfer Certificate</button>
-        <button type="button" class="btn btn-outline" data-type="Character Certificate">Character Certificate</button>
-      </div>
+      <h2 id="formHeading">Transfer Certificate Form</h2>
       <form id="certForm">
         <input type="hidden" id="certType" value="Transfer Certificate" />
         <div class="form-grid">
@@ -97,26 +95,36 @@
     };
     const db = getFirestore(initializeApp(firebaseConfig));
 
-    const panel = document.getElementById("certificate-section");
-    const openPanel = () => { panel.classList.add("open"); panel.scrollIntoView({ behavior: "smooth" }); };
-    document.getElementById("openCertBtn").addEventListener("click", openPanel);
-    document.getElementById("navCertBtn").addEventListener("click", (e) => { e.preventDefault(); openPanel(); });
+    const choiceBox = document.getElementById("choiceBox");
+    const certPanel = document.getElementById("certificate-section");
+    const certTypeInput = document.getElementById("certType");
+    const formHeading = document.getElementById("formHeading");
+    const choiceBtns = document.querySelectorAll(".choice-btn");
 
-    const tabBtns = document.querySelectorAll(".tabs button");
-    tabBtns.forEach((btn) => btn.addEventListener("click", () => {
-      tabBtns.forEach((b) => { b.classList.remove("active"); b.classList.add("btn-outline"); });
-      btn.classList.add("active");
-      btn.classList.remove("btn-outline");
-      document.getElementById("certType").value = btn.dataset.type;
-    }));
+    document.getElementById("startCertBtn").addEventListener("click", () => {
+      choiceBox.classList.add("open");
+      choiceBox.scrollIntoView({ behavior: "smooth" });
+    });
+
+    choiceBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        choiceBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        certTypeInput.value = btn.dataset.type;
+        formHeading.textContent = `${btn.dataset.type} Form`;
+        certPanel.classList.add("open");
+        certPanel.scrollIntoView({ behavior: "smooth" });
+      });
+    });
 
     document.getElementById("certForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const st = document.getElementById("status");
       st.textContent = "Submitting...";
+      const applyDate = new Date().toISOString().slice(0, 10);
       try {
         await addDoc(collection(db, "certificates"), {
-          certificateType: certType.value,
+          certificateType: certTypeInput.value,
           studentName: studentName.value.trim(),
           fatherName: fatherName.value.trim(),
           motherName: motherName.value.trim(),
@@ -124,11 +132,14 @@
           studentClass: studentClass.value.trim(),
           address: address.value.trim(),
           reason: reason.value.trim(),
+          applyDate,
           createdAt: serverTimestamp()
         });
         e.target.reset();
-        st.textContent = "Request saved! Admin panel se ab PDF download ho sakta hai.";
-      } catch (err) { st.textContent = "Error: " + err.message; }
+        st.textContent = `Request saved (Apply Date: ${applyDate}). Admin panel se PDF download ho sakta hai.`;
+      } catch (err) {
+        st.textContent = "Error: " + err.message;
+      }
     });
   </script>
 </body>
