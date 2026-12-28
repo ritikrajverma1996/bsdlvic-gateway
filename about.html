@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Us | B.S.D.L.V.I.C.</title>
+  <style>
+    :root {
+      --blue: #0b69b8; --navy: #0a2540; --amber: #f39c12; --crimson: #d62828;
+      --green: #16a34a; --cream: #fff8ee; --text: #162232; --muted: #526277; --border: #dce4ef;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--cream); color: var(--text); line-height: 1.65; }
+    header { background: #fff; border-bottom: 3px solid var(--amber); position: sticky; top: 0; z-index: 50; box-shadow: 0 4px 14px rgba(11,105,184,0.08); }
+    .nav-wrap { max-width: 1120px; margin: 0 auto; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--navy); }
+    .brand img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid var(--blue); }
+    .brand strong { display: block; color: var(--blue); font-size: 16px; line-height: 1.15; }
+    .brand small { display: block; color: var(--muted); font-size: 11px; }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    nav a { color: var(--navy); text-decoration: none; font-size: 13.5px; font-weight: 700; padding: 7px 11px; border-radius: 8px; }
+    nav a:hover, nav a.active { background: var(--blue); color: #fff; }
+    .wrap { max-width: 1040px; margin: 32px auto; padding: 0 18px; }
+    .hero-card { background: linear-gradient(120deg, var(--navy), var(--blue)); color: #fff; border-radius: 16px; padding: 34px 26px; margin-bottom: 24px; border-bottom: 5px solid var(--amber); }
+    .hero-card h1 { font-size: clamp(26px, 4vw, 38px); margin-bottom: 8px; }
+    .card { background: #fff; border: 1px solid var(--border); border-left: 6px solid var(--blue); border-radius: 14px; padding: 22px; margin-bottom: 18px; }
+    .card h2 { color: var(--navy); margin-bottom: 8px; font-size: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .contact-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .call-btn, .wa-btn { text-decoration: none; color: #fff; font-weight: 800; font-size: 13.5px; padding: 10px 16px; border-radius: 10px; }
+    .call-btn { background: var(--blue); }
+    .wa-btn { background: var(--green); }
+    footer { background: linear-gradient(90deg, var(--navy), #0c3d6b); color: #dce9f8; text-align: center; padding: 18px; font-size: 13px; margin-top: 36px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a class="brand" href="/index.html">
+        <img src="/logo.png" alt="BSDLVIC Logo" />
+        <div>
+          <strong>B.S.D.L.V.I.C.</strong>
+          <small>Baba Shri Darshan Lal Verma Inter College</small>
+        </div>
+      </a>
+      <nav>
+        <a href="/index.html">Home</a>
+        <a href="/about.html" class="active">About</a>
+        <a href="/faculty.html">Certificate</a>
+        <a href="/admission.html">Admissions</a>
+        <a href="/admin.html">Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero-card">
+      <h1>About Our College</h1>
+      <p>Baba Shri Darshan Lal Verma Inter College — EDUCATION IS POWERFUL WEAPON</p>
+    </section>
+
+    <div class="card">
+      <h2>Our Vision &amp; Mission</h2>
+      <p>Baba Shri Darshan Lal Verma Inter College (UP Board Affiliated) is dedicated to delivering quality education rooted in discipline, values, and academic excellence in Madhoganj, Hardoi. We focus on building strong fundamentals across Classes 6 to 12 so students are confident and future-ready.</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Academics</h2>
+        <p>UP Board curriculum for Classes 6–12 with regular tests, pre-board preparation, and individual student support.</p>
+      </div>
+      <div class="card">
+        <h2>Location</h2>
+        <p>Mohaddinpur Naibasti, Madhoganj, Hardoi, Uttar Pradesh</p>
+      </div>
+      <div class="card">
+        <h2>Quick Contact</h2>
+        <div class="contact-btns">
+          <a class="call-btn" href="tel:+918960272824">Call 8960272824</a>
+          <a class="call-btn" href="tel:+919198737790">Call 9198737790</a>
+          <a class="wa-btn" href="https://wa.me/918960272824" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <strong>B.S.D.L.V.I.C.</strong> • Mohaddinpur Naibasti, Madhoganj, Hardoi (U.P.)
+  </footer>
+</body>
+</html>
