@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admissions | B.S.D.L.V.I.C.</title>
+  <style>
+    :root {
+      --blue: #0b69b8; --navy: #0a2540; --amber: #f39c12; --crimson: #d62828;
+      --green: #16a34a; --cream: #fff8ee; --text: #162232; --muted: #526277; --border: #dce4ef;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--cream); color: var(--text); line-height: 1.65; }
+    header { background: #fff; border-bottom: 3px solid var(--amber); position: sticky; top: 0; z-index: 50; box-shadow: 0 4px 14px rgba(11,105,184,0.08); }
+    .nav-wrap { max-width: 1120px; margin: 0 auto; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--navy); }
+    .brand img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid var(--blue); }
+    .brand strong { display: block; color: var(--blue); font-size: 16px; line-height: 1.15; }
+    .brand small { display: block; color: var(--muted); font-size: 11px; }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    nav a { color: var(--navy); text-decoration: none; font-size: 13.5px; font-weight: 700; padding: 7px 11px; border-radius: 8px; }
+    nav a:hover, nav a.active { background: var(--crimson); color: #fff; }
+    .wrap { max-width: 980px; margin: 32px auto; padding: 0 18px; }
+    .hero-card { background: linear-gradient(120deg, var(--navy), var(--blue)); color: #fff; border-radius: 16px; padding: 30px 24px; margin-bottom: 24px; border-bottom: 5px solid var(--amber); }
+    .form-card { background: #fff; border: 2px solid var(--blue); border-radius: 16px; padding: 24px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    label { display: block; font-size: 13px; font-weight: 700; color: var(--navy); margin: 10px 0 4px; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 9px; font-size: 14px; }
+    .btn { background: linear-gradient(135deg, var(--crimson), #e85d04); color: #fff; border: none; padding: 12px 20px; border-radius: 10px; font-weight: 800; font-size: 15px; cursor: pointer; width: 100%; margin-top: 16px; }
+    .contact-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .call-btn, .wa-btn { text-decoration: none; color: #fff; font-weight: 800; font-size: 13.5px; padding: 10px 15px; border-radius: 10px; }
+    .call-btn { background: var(--blue); }
+    .wa-btn { background: var(--green); }
+    #status { margin-top: 12px; font-weight: 700; color: var(--navy); }
+    footer { background: linear-gradient(90deg, var(--navy), #0c3d6b); color: #dce9f8; text-align: center; padding: 18px; font-size: 13px; margin-top: 36px; }
+    @media (max-width: 680px) { .form-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a class="brand" href="/index.html">
+        <img src="/logo.png" alt="BSDLVIC Logo" />
+        <div>
+          <strong>B.S.D.L.V.I.C.</strong>
+          <small>Baba Shri Darshan Lal Verma Inter College</small>
+        </div>
+      </a>
+      <nav>
+        <a href="/index.html">Home</a>
+        <a href="/about.html">About</a>
+        <a href="/faculty.html">Certificate</a>
+        <a href="/admission.html" class="active">Admissions</a>
+        <a href="/admin.html">Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero-card">
+      <h1>Online Admission Enquiry</h1>
+      <p>Classes 6 to 12 • Baba Shri Darshan Lal Verma Inter College, Madhoganj, Hardoi</p>
+      <div class="contact-btns">
+        <a class="call-btn" href="tel:+918960272824">Call 8960272824</a>
+        <a class="call-btn" href="tel:+919198737790">Call 9198737790</a>
+        <a class="wa-btn" href="https://wa.me/918960272824" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+    </section>
+
+    <section class="form-card">
+      <form id="admissionForm">
+        <div class="form-row">
+          <div><label>Student Name</label><input type="text" id="studentName" required /></div>
+          <div><label>Mobile Number</label><input type="tel" id="phone" required /></div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label>Class Applying For</label>
+            <select id="studentClass" required>
+              <option value="">Select Class</option>
+              <option>Class 6</option><option>Class 7</option><option>Class 8</option>
+              <option>Class 9</option><option>Class 10</option><option>Class 11</option><option>Class 12</option>
+            </select>
+          </div>
+          <div><label>Previous School (Optional)</label><input type="text" id="prevSchool" /></div>
+        </div>
+        <label>Address / Note</label>
+        <textarea id="message" rows="3" placeholder="Optional message or address"></textarea>
+        <button type="submit" class="btn">Submit Admission Enquiry</button>
+      </form>
+      <div id="status"></div>
+    </section>
+  </main>
+
+  <footer>
+    <strong>B.S.D.L.V.I.C.</strong> • Mohaddinpur Naibasti, Madhoganj, Hardoi (U.P.)
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBcXBzkm819Bezx6uX4zW_GATx0Xqqzva4",
+      authDomain: "bsdlvic-portal.firebaseapp.com",
+      projectId: "bsdlvic-portal",
+      storageBucket: "bsdlvic-portal.firebasestorage.app",
+      messagingSenderId: "865936318782",
+      appId: "1:865936318782:web:e8bd3783968c97f0eccc6f",
+      measurementId: "G-BXMKFKWRBY"
+    };
+    const db = getFirestore(initializeApp(firebaseConfig));
+
+    document.getElementById("admissionForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const st = document.getElementById("status");
+      st.textContent = "Submitting...";
+      try {
+        await addDoc(collection(db, "enquiries"), {
+          studentName: studentName.value.trim(),
+          phone: phone.value.trim(),
+          studentClass: studentClass.value,
+          previousSchool: prevSchool.value.trim(),
+          message: message.value.trim(),
+          createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        st.textContent = "Admission enquiry submitted! We will contact you soon.";
+      } catch (err) {
+        st.textContent = "Error: " + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
