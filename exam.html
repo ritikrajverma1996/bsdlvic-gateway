@@ -533,6 +533,9 @@
     let timerInterval = null;
     let remainingSeconds = 0;
     let pendingConfirmCallback = null;
+    let examInProgress = false;
+    let antiCheatTriggered = false;
+    let antiCheatArmTimer = null;
 
     /* ==================== CLASS 1-12 DROPDOWNS ==================== */
     function populateClassDropdowns() {
@@ -799,6 +802,9 @@
       markedReview = {};
       visitedQ = { 0: true };
       remainingSeconds = (Number(ex.duration) || 10) * 60;
+      antiCheatTriggered = false;
+      examInProgress = false;
+      clearTimeout(antiCheatArmTimer);
 
       document.getElementById('studentDashView').classList.add('hidden');
       document.getElementById('studentResultView').classList.add('hidden');
@@ -810,7 +816,32 @@
       document.getElementById('activeExamTitle').textContent = ex.title;
       renderQuestion();
       startTimer();
+      // Fullscreen transition settle hone ke 1 second baad strict anti-cheat active karein
+      antiCheatArmTimer = setTimeout(() => {
+        if (activeExam) examInProgress = true;
+      }, 1000);
     }
+
+    function triggerAntiCheatAutoSubmit(reason) {
+      if (!examInProgress || antiCheatTriggered || !activeExam) return;
+      antiCheatTriggered = true;
+      examInProgress = false;
+      finalizeExam(true, reason);
+    }
+
+    // Mobile par Chrome background me jane, tab switch, ya app switch (Gemini/WhatsApp etc.) pakadne ke liye
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && examInProgress) {
+        triggerAntiCheatAutoSubmit('Tab / App switched during exam. Exam auto-submitted.');
+      }
+    });
+
+    // Desktop par Windows button, Alt+Tab, ya Calculator kholne par focus loss pakadne ke liye
+    window.addEventListener('blur', () => {
+      if (examInProgress) {
+        triggerAntiCheatAutoSubmit('Window lost focus (background activity detected). Exam auto-submitted.');
+      }
+    });
 
     function startTimer() {
       clearInterval(timerInterval);
@@ -869,8 +900,10 @@
       openConfirmModal('Submit Exam?', 'Are you sure you want to submit your exam now?', () => finalizeExam(false));
     }
 
-    function finalizeExam(isAuto) {
+    function finalizeExam(isAuto, autoReason = '') {
       clearInterval(timerInterval);
+      clearTimeout(antiCheatArmTimer);
+      examInProgress = false;
       document.getElementById('topNavbar').classList.remove('hidden');
       if (document.fullscreenElement && document.exitFullscreen) {
         document.exitFullscreen().catch(() => {});
@@ -913,13 +946,23 @@
       const results = getData(KEYS.RESULTS);
       results.unshift(resultObj);
       setData(KEYS.RESULTS, results);
+      activeExam = null;
       showResultScreen(resultObj);
-      if (isAuto) showToast('Time is up! Exam auto-submitted.', 'info');
+      if (isAuto) {
+        showToast(autoReason || 'Time is up! Exam auto-submitted.', autoReason ? 'error' : 'info');
+      }
     }
-
-    function viewResultById(id) {
-      const r = getData(KEYS.RESULTS).find(x => x.id === id);
-      if (r) showResultScreen(r);
+    function logoutStudent() {
+      clearInterval(timerInterval);
+      clearTimeout(antiCheatArmTimer);
+      examInProgress = false;
+      activeExam = null;
+      document.getElementById('topNavbar').classList.remove('hidden');
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      localStorage.removeItem(KEYS.CURRENT_STUDENT);
+      updatePortalViews();
     }
 
     function showResultScreen(r) {
