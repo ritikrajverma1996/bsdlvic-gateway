@@ -70,7 +70,7 @@
         url("https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1600&q=80") center/cover no-repeat;
     }
     .hero-inner { max-width: 1200px; width: 100%; margin: 0 auto; padding: 56px 18px; }
-    .hero-box { max-width: 680px; }
+    .hero-box { max-width: 720px; }
     .hero-badge {
       display: inline-flex; align-items: center; gap: 10px;
       background: rgba(255,255,255,0.96); color: var(--navy);
@@ -85,6 +85,7 @@
     .btn { display: inline-block; padding: 12px 22px; border-radius: 10px; text-decoration: none; font-weight: 800; font-size: 14px; border: 2px solid transparent; cursor: pointer; text-align: center; }
     .btn-crimson { background: linear-gradient(135deg, var(--crimson), #e85d04); color: #fff; }
     .btn-ghost { background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.65); }
+    .btn-play { background: var(--navy); color: #fff; border-color: var(--amber-light); }
 
     .section { padding: 54px 18px; }
     .section-cream { background: linear-gradient(180deg, var(--cream), #eef6ff); }
@@ -116,6 +117,16 @@
     .contact-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
     .call-btn { background: var(--blue); color: #fff; text-decoration: none; padding: 10px 15px; border-radius: 10px; font-weight: 800; font-size: 13.5px; }
     .wa-btn { background: var(--green); color: #fff; text-decoration: none; padding: 10px 15px; border-radius: 10px; font-weight: 800; font-size: 13.5px; }
+    .app-banner {
+      margin-top: 16px; background: #fff; border: 2px solid var(--blue); border-radius: 14px;
+      padding: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .app-banner strong { display: block; color: var(--navy); font-size: 15px; }
+    .app-banner span { display: block; color: var(--muted); font-size: 13px; }
+    .app-link {
+      background: linear-gradient(135deg, var(--navy), var(--blue)); color: #fff;
+      text-decoration: none; padding: 10px 16px; border-radius: 10px; font-weight: 800; font-size: 13.5px; white-space: nowrap;
+    }
 
     .form-card { background: #fff; border: 2px solid var(--blue); border-radius: 16px; padding: 24px; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -202,6 +213,7 @@
           <a href="#enquiry" class="btn btn-crimson">Admission Enquiry →</a>
           <a href="tel:+918960272824" class="btn btn-ghost">Call 8960272824</a>
           <a href="https://wa.me/918960272824" target="_blank" rel="noopener" class="btn btn-ghost">WhatsApp</a>
+          <a href="https://play.google.com/store/apps/details?id=simption.bsdlvic&pcampaignid=web_share" target="_blank" rel="noopener" class="btn btn-play">Download BSDLV App</a>
         </div>
       </div>
     </div>
@@ -246,6 +258,13 @@
               <a class="call-btn" href="tel:+918960272824">📞 Call 8960272824</a>
               <a class="call-btn" href="tel:+919198737790">📞 Call 9198737790</a>
               <a class="wa-btn" href="https://wa.me/918960272824" target="_blank" rel="noopener">💬 WhatsApp 8960272824</a>
+            </div>
+            <div class="app-banner">
+              <div>
+                <strong>Official School Mobile App (BSDLV)</strong>
+                <span>Get notices, updates, and student services on Google Play.</span>
+              </div>
+              <a class="app-link" href="https://play.google.com/store/apps/details?id=simption.bsdlvic&pcampaignid=web_share" target="_blank" rel="noopener">Get on Google Play →</a>
             </div>
             <p style="font-size:14px;margin-top:12px;">Need Transfer or Character Certificate? <a href="/faculty.html" style="color:var(--crimson);font-weight:800;">Certificate →</a></p>
           </div>
@@ -296,6 +315,7 @@
         <a href="tel:+918960272824">Call: 8960272824</a>
         <a href="tel:+919198737790">Call: 9198737790</a>
         <a href="https://wa.me/918960272824" target="_blank" rel="noopener">WhatsApp: 8960272824</a>
+        <a href="https://play.google.com/store/apps/details?id=simption.bsdlvic&pcampaignid=web_share" target="_blank" rel="noopener">Mobile App</a>
         <a href="/faculty.html">Certificate</a>
       </div>
     </div>
