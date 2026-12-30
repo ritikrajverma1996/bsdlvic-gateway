@@ -625,6 +625,18 @@
     let timerInterval = null;
     let timeLeftSec = 0;
     let confirmCallback = null;
+    let firestorePermissionWarned = false;
+
+    function handleFirestoreError(context, err) {
+      if (err && err.code === 'permission-denied') {
+        if (!firestorePermissionWarned) {
+          firestorePermissionWarned = true;
+          showToast('Firestore Rules need read/write permission for portal_data. Running locally for now.');
+        }
+        return;
+      }
+      console.error(context, err);
+    }
 
     function getData(key) {
       try {
@@ -637,12 +649,12 @@
     function setData(key, value) {
       localStorage.setItem(key, JSON.stringify(value));
       const docName = FIRESTORE_DOCS[key];
-      if (docName && db) {
+      if (docName && db && !firestorePermissionWarned) {
         db.collection('portal_data').doc(docName).set({
           items: value,
           updatedAt: Date.now()
         }).catch((err) => {
-          console.error('Firestore sync error:', err);
+          handleFirestoreError('Firestore sync error:', err);
         });
       }
     }
@@ -663,7 +675,7 @@
             }
           }
         }, (err) => {
-          console.error('Firestore listen error:', err);
+          handleFirestoreError('Firestore listen error:', err);
         });
       });
     }
