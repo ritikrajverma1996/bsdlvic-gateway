@@ -6,6 +6,8 @@
   <title>EXAM PORTAL</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
     body {
@@ -586,12 +588,31 @@
   </main>
 
   <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBcXBzkm819Bezx6uX4zW_GATx0Xqqzva4",
+      authDomain: "bsdlvic-portal.firebaseapp.com",
+      projectId: "bsdlvic-portal",
+      storageBucket: "bsdlvic-portal.firebasestorage.app",
+      messagingSenderId: "865936318782",
+      appId: "1:865936318782:web:e8bd3783968c97f0eccc6f",
+      measurementId: "G-BXMKFKWRBY"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
     const KEYS = {
       STUDENTS: 'bsdlv_preview_students_v2',
       EXAMS: 'bsdlv_preview_exams_v2',
       RESULTS: 'bsdlv_preview_results_v2',
       CURRENT_STUDENT: 'bsdlv_preview_cur_student_v2',
       ADMIN_LOGGED_IN: 'bsdlv_preview_admin_logged_v2'
+    };
+
+    const FIRESTORE_DOCS = {
+      [KEYS.STUDENTS]: 'students',
+      [KEYS.EXAMS]: 'exams',
+      [KEYS.RESULTS]: 'results'
     };
 
     let draftQuestions = [];
@@ -615,6 +636,36 @@
 
     function setData(key, value) {
       localStorage.setItem(key, JSON.stringify(value));
+      const docName = FIRESTORE_DOCS[key];
+      if (docName && db) {
+        db.collection('portal_data').doc(docName).set({
+          items: value,
+          updatedAt: Date.now()
+        }).catch((err) => {
+          console.error('Firestore sync error:', err);
+        });
+      }
+    }
+
+    function startFirestoreSync() {
+      Object.entries(FIRESTORE_DOCS).forEach(([lsKey, docName]) => {
+        db.collection('portal_data').doc(docName).onSnapshot((snap) => {
+          if (snap.exists && Array.isArray(snap.data().items)) {
+            localStorage.setItem(lsKey, JSON.stringify(snap.data().items));
+            const st = getCurrentStudent();
+            if (st && !document.getElementById('studentDashView').classList.contains('hidden')) {
+              renderStudentDashboard(st);
+            }
+            if (localStorage.getItem(KEYS.ADMIN_LOGGED_IN) === 'true' && !document.getElementById('adminDashView').classList.contains('hidden')) {
+              renderAdminExamsTable();
+              renderAdminResultsTable();
+              renderAdminStudentsTable();
+            }
+          }
+        }, (err) => {
+          console.error('Firestore listen error:', err);
+        });
+      });
     }
 
     function showToast(msg) {
@@ -1527,6 +1578,7 @@
     }
 
     initSeedData();
+    startFirestoreSync();
   </script>
 </body>
 </html>
