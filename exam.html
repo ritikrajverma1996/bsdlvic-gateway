@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>B.S.D.L.V.I.C. — Online CBT Exam Portal (Preview)</title>
+  <title>EXAM PORTAL</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
@@ -51,12 +51,11 @@
   <header class="no-print bg-[#0a2540] text-white shadow-md sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-amber-500 text-[#0a2540] font-extrabold flex items-center justify-center text-sm shadow">
-          BS
-        </div>
+        <a href="/" class="w-10 h-10 rounded-xl bg-amber-500 text-[#0a2540] font-extrabold flex items-center justify-center text-sm shadow">
+          EX
+        </a>
         <div>
-          <div class="font-extrabold text-sm sm:text-base leading-tight">B.S.D.L.V.I.C. Online Exam Portal</div>
-          <div class="text-[11px] text-amber-300 font-medium">Baba Shri Darshan Lal Verma Inter College • Preview Mode</div>
+          <div class="font-extrabold text-sm sm:text-base leading-tight">EXAM PORTAL</div>
         </div>
       </div>
 
@@ -131,6 +130,14 @@
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Class *</label>
               <select id="regClass" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="Class 1">Class 1</option>
+                <option value="Class 2">Class 2</option>
+                <option value="Class 3">Class 3</option>
+                <option value="Class 4">Class 4</option>
+                <option value="Class 5">Class 5</option>
+                <option value="Class 6">Class 6</option>
+                <option value="Class 7">Class 7</option>
+                <option value="Class 8">Class 8</option>
                 <option value="Class 9">Class 9</option>
                 <option value="Class 10" selected>Class 10</option>
                 <option value="Class 11">Class 11</option>
@@ -155,7 +162,7 @@
             </div>
           </div>
           <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-[#0a2540] text-sm font-extrabold shadow">
-            Register &amp; Login →
+            Register Account →
           </button>
         </form>
       </div>
@@ -314,9 +321,6 @@
           <h2 class="text-xl font-extrabold text-[#0a2540]">Admin Login</h2>
           <p class="text-xs text-slate-500 mt-1">Protected access for exam &amp; student management</p>
         </div>
-        <div class="bg-amber-50 border border-amber-200 text-amber-900 text-xs rounded-xl p-3">
-          <strong>Demo Admin:</strong> ID: <code>admin</code> | Password: <code>bsdlv123</code>
-        </div>
         <form onsubmit="handleAdminLogin(event)" class="space-y-4">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Admin ID</label>
@@ -364,6 +368,14 @@
                 <label class="block text-xs font-bold text-slate-700 mb-1">Target Class *</label>
                 <select id="exClass" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
                   <option value="All">All Classes</option>
+                  <option value="Class 1">Class 1</option>
+                  <option value="Class 2">Class 2</option>
+                  <option value="Class 3">Class 3</option>
+                  <option value="Class 4">Class 4</option>
+                  <option value="Class 5">Class 5</option>
+                  <option value="Class 6">Class 6</option>
+                  <option value="Class 7">Class 7</option>
+                  <option value="Class 8">Class 8</option>
                   <option value="Class 9">Class 9</option>
                   <option value="Class 10" selected>Class 10</option>
                   <option value="Class 11">Class 11</option>
@@ -503,6 +515,14 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <input id="adStName" type="text" required placeholder="Student Name *" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
                 <select id="adStClass" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="Class 1">Class 1</option>
+                  <option value="Class 2">Class 2</option>
+                  <option value="Class 3">Class 3</option>
+                  <option value="Class 4">Class 4</option>
+                  <option value="Class 5">Class 5</option>
+                  <option value="Class 6">Class 6</option>
+                  <option value="Class 7">Class 7</option>
+                  <option value="Class 8">Class 8</option>
                   <option value="Class 9">Class 9</option>
                   <option value="Class 10" selected>Class 10</option>
                   <option value="Class 11">Class 11</option>
