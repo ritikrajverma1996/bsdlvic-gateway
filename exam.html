@@ -52,6 +52,7 @@
     .badge-green { background: #dcfce7; color: #166534; }
     .badge-amber { background: #fef3c7; color: #92400e; }
     .badge-red { background: #fee2e2; color: #991b1b; }
+    .badge-gold { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
@@ -142,7 +143,7 @@
         <h2>My Attempt History</h2>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Exam</th><th>Score</th><th>%</th><th>Date</th><th>Action</th></tr></thead>
+            <thead><tr><th>Exam</th><th>Score</th><th>%</th><th>Rank</th><th>Date</th><th>Action</th></tr></thead>
             <tbody id="stuHistoryBody"></tbody>
           </table>
         </div>
@@ -308,7 +309,7 @@
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Student</th><th>Class</th><th>Exam</th><th>Score</th><th>%</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+              <thead><tr><th>Rank</th><th>Student</th><th>Class</th><th>Exam</th><th>Score</th><th>%</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
               <tbody id="adminResultsBody"></tbody>
             </table>
           </div>
@@ -399,6 +400,31 @@
       return Array.from(map.values());
     }
 
+    function computeExamRanks() {
+      const groups = new Map();
+      (state.results || []).forEach(r => {
+        const key = r.examId || r.examTitle || 'default';
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(r);
+      });
+      const rankMap = new Map();
+      groups.forEach(list => {
+        const sorted = list.slice().sort((a, b) => {
+          const scoreDiff = (Number(b.score) || 0) - (Number(a.score) || 0);
+          if (scoreDiff !== 0) return scoreDiff;
+          return (a.submittedAt || 0) - (b.submittedAt || 0);
+        });
+        let currentRank = 1;
+        sorted.forEach((item, idx) => {
+          if (idx > 0 && (Number(item.score) || 0) < (Number(sorted[idx - 1].score) || 0)) {
+            currentRank = idx + 1;
+          }
+          rankMap.set(item.id, { rank: currentRank, total: sorted.length });
+        });
+      });
+      return rankMap;
+    }
+
     async function syncSave(key) {
       saveLocal();
       if (!db) return;
@@ -414,11 +440,8 @@
         db.collection('portal_data').doc(docKey).onSnapshot(doc => {
           if (doc.exists && Array.isArray(doc.data().items)) {
             const remote = doc.data().items;
-            if (stateKey === 'results') {
-              state.results = mergeById(state.results, remote);
-            } else if (remote.length > 0 || state[stateKey].length === 0) {
-              state[stateKey] = remote;
-            }
+            if (stateKey === 'results') state.results = mergeById(state.results, remote);
+            else if (remote.length > 0 || state[stateKey].length === 0) state[stateKey] = remote;
             saveLocal();
             renderAll();
           }
@@ -438,14 +461,14 @@
         } catch (e) {}
       }
       renderAdminDashboard();
-      showToast('Results refreshed');
+      showToast('Results & ranks refreshed');
     }
 
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg; t.classList.add('show');
       clearTimeout(t._tid);
-      t._tid = setTimeout(() => t.classList.remove('show'), 3200);
+      t._tid = setTimeout(() => t.classList.remove('show'), 3500);
     }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
     function openModal(id) { document.getElementById(id).classList.add('open'); }
@@ -476,12 +499,9 @@
     }
 
     function registerStudent() {
-      const name = document.getElementById('regName').value.trim();
-      const cls = document.getElementById('regClass').value;
-      const roll = document.getElementById('regRoll').value.trim();
-      const mobile = document.getElementById('regMobile').value.trim();
-      const id = document.getElementById('regId').value.trim().toLowerCase();
-      const pass = document.getElementById('regPass').value.trim();
+      const name = document.getElementById('regName').value.trim(), cls = document.getElementById('regClass').value;
+      const roll = document.getElementById('regRoll').value.trim(), mobile = document.getElementById('regMobile').value.trim();
+      const id = document.getElementById('regId').value.trim().toLowerCase(), pass = document.getElementById('regPass').value.trim();
       if (!name || !roll || !id || !pass) return showToast('Please fill required fields');
       if (state.students.some(s => s && String(s.id).toLowerCase() === id)) return showToast('Student ID already exists');
       state.students.push({ id, name, cls, roll, mobile, pass, approved: false, createdAt: Date.now() });
@@ -494,8 +514,7 @@
     }
 
     function studentLogin() {
-      const id = document.getElementById('stuLoginId').value.trim().toLowerCase();
-      const pass = document.getElementById('stuLoginPass').value.trim();
+      const id = document.getElementById('stuLoginId').value.trim().toLowerCase(), pass = document.getElementById('stuLoginPass').value.trim();
       const stu = state.students.find(s => s && String(s.id).toLowerCase() === id && String(s.pass) === pass);
       if (!stu) return showToast('Invalid Student ID or Password');
       if (!stu.approved) return showToast('Account pending approval. Contact your school.');
@@ -540,12 +559,17 @@
         return `<div class="card" style="margin-bottom:0;"><div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span class="badge badge-blue">${e.cls}</span>${badge}</div><h3 style="margin-bottom:4px;">${escapeHtml(e.title)}</h3><div style="font-size:13px; color:var(--muted); margin-bottom:10px;">${e.questions.length} Questions • ${e.duration} Minutes</div>${btn}</div>`;
       }).join('') : `<div class="card" style="grid-column:1/-1; color:var(--muted);">No exams available for ${currentStudent.cls} yet.</div>`;
 
+      const rankMap = computeExamRanks();
       const hist = state.results.filter(r => String(r.studentId).toLowerCase() === String(currentStudent.id).toLowerCase()).sort((a,b) => (b.submittedAt||0) - (a.submittedAt||0));
-      document.getElementById('stuHistoryBody').innerHTML = hist.length ? hist.map(r => `<tr>
-        <td>${escapeHtml(r.examTitle)}</td><td><b>${r.score}/${r.totalMarks}</b></td><td>${r.percentage}%</td>
-        <td>${new Date(r.submittedAt || Date.now()).toLocaleString()}</td>
-        <td><button class="btn btn-outline btn-sm" onclick="viewResultById('${r.id}')">View Answers</button></td>
-      </tr>`).join('') : '<tr><td colspan="5" style="color:var(--muted);">No attempts yet.</td></tr>';
+      document.getElementById('stuHistoryBody').innerHTML = hist.length ? hist.map(r => {
+        const rk = rankMap.get(r.id) || { rank: '-', total: '-' };
+        return `<tr>
+          <td>${escapeHtml(r.examTitle)}</td><td><b>${r.score}/${r.totalMarks}</b></td><td>${r.percentage}%</td>
+          <td><span class="badge badge-gold">Rank #${rk.rank} / ${rk.total}</span></td>
+          <td>${new Date(r.submittedAt || Date.now()).toLocaleString()}</td>
+          <td><button class="btn btn-outline btn-sm" onclick="viewResultById('${r.id}')">View Answers</button></td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="6" style="color:var(--muted);">No attempts yet.</td></tr>';
     }
 
     function shuffle(arr) {
@@ -574,8 +598,7 @@
     function startExam(examId) {
       const exam = state.exams.find(e => e.id === examId);
       if (!exam || !currentStudent) return;
-      activeExam = exam;
-      activeSessionId = `${currentStudent.id}_${exam.id}`;
+      activeExam = exam; activeSessionId = `${currentStudent.id}_${exam.id}`;
       examQuestions = shuffle(exam.questions).map(q => ({
         ...q,
         shuffledOpts: shuffle([{ orig: 'A', text: q.optionA }, { orig: 'B', text: q.optionB }, { orig: 'C', text: q.optionC }, { orig: 'D', text: q.optionD }])
@@ -634,12 +657,15 @@
         return { question: q.question, options: { A: q.optionA, B: q.optionB, C: q.optionC, D: q.optionD }, correctAnswer: q.correctAnswer, chosenAnswer, marks: m, isCorrect };
       });
       const pct = totalMarks ? Math.round((score / totalMarks) * 100) : 0;
+      const resId = 'res_' + Date.now();
       state.results.push({
-        id: 'res_' + Date.now(), examId: activeExam.id, examTitle: activeExam.title,
+        id: resId, examId: activeExam.id, examTitle: activeExam.title,
         studentId: currentStudent.id, studentName: currentStudent.name, cls: currentStudent.cls,
         score, totalMarks, percentage: pct, status: reason || 'Submitted', submittedAt: Date.now(), review
       });
       syncSave('results');
+      const rk = computeExamRanks().get(resId) || { rank: 1, total: 1 };
+
       state.liveSessions = state.liveSessions.filter(s => s.id !== activeSessionId);
       syncSave('liveSessions');
       if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
@@ -648,7 +674,7 @@
       document.getElementById('topNavbar').classList.remove('hidden');
       document.getElementById('studentView').classList.remove('hidden');
       renderStudentDashboard();
-      showToast(isAuto ? reason : `Exam submitted! Score: ${score}/${totalMarks}`);
+      showToast(`${isAuto ? reason : 'Submitted'} • Score: ${score}/${totalMarks} • Rank #${rk.rank}/${rk.total}`);
     }
 
     function adminLogin() {
@@ -716,11 +742,9 @@
     }
 
     function publishExam() {
-      const title = document.getElementById('examTitle').value.trim();
-      const cls = document.getElementById('examClass').value;
+      const title = document.getElementById('examTitle').value.trim(), cls = document.getElementById('examClass').value;
       const duration = Number(document.getElementById('examDuration').value) || 15;
-      const startTime = document.getElementById('examStartTime').value || '';
-      const endTime = document.getElementById('examEndTime').value || '';
+      const startTime = document.getElementById('examStartTime').value || '', endTime = document.getElementById('examEndTime').value || '';
       if (!title) return showToast('Enter Exam Title');
       if (!draftQuestions.length) return showToast('Add or upload questions first');
       let finalQs = draftQuestions.slice();
@@ -798,16 +822,12 @@
         state.results = state.results.filter(r => String(r.studentId).toLowerCase() !== String(removed.id).toLowerCase());
         syncSave('results');
       }
-      syncSave('students');
-      renderAdminDashboard();
-      showToast('Student hard deleted');
+      syncSave('students'); renderAdminDashboard(); showToast('Student hard deleted');
     }
     function cleanBlankStudents() {
       if (!confirm('Remove all students with missing ID or Class?')) return;
       state.students = state.students.filter(s => s && String(s.id || '').trim() && String(s.cls || '').trim() && String(s.name || '').trim());
-      syncSave('students');
-      renderAdminDashboard();
-      showToast('Blank student records cleaned');
+      syncSave('students'); renderAdminDashboard(); showToast('Blank student records cleaned');
     }
     function resetStudentAttempt(id) {
       if (!id || !confirm('Reset attempts for this student?')) return;
@@ -849,23 +869,29 @@
         </div>`;
       }).join('') : '<div style="color:var(--muted); font-size:13px;">No student is currently taking an exam.</div>';
 
+      const rankMap = computeExamRanks();
       const sortedRes = state.results.slice().sort((a,b) => (b.submittedAt||0) - (a.submittedAt||0));
-      document.getElementById('adminResultsBody').innerHTML = sortedRes.length ? sortedRes.map(r => `<tr>
-        <td><b>${escapeHtml(r.studentName || r.studentId)}</b></td><td>${escapeHtml(r.cls || '-')}</td><td>${escapeHtml(r.examTitle || '-')}</td>
-        <td><b>${r.score}/${r.totalMarks}</b></td><td>${r.percentage}%</td>
-        <td><span class="badge ${String(r.status).includes('Auto') ? 'badge-red' : 'badge-green'}">${escapeHtml(r.status || 'Submitted')}</span></td>
-        <td style="font-size:12px;">${new Date(r.submittedAt || Date.now()).toLocaleString()}</td>
-        <td style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn btn-outline btn-sm" onclick="viewResultById('${r.id}')">View Answers</button>
-          <button class="btn btn-outline btn-sm" style="color:var(--red);" onclick="resetStudentAttempt('${escapeHtml(r.studentId || '')}')">Reset</button>
-        </td>
-      </tr>`).join('') : '<tr><td colspan="8" style="color:var(--muted);">No results submitted yet.</td></tr>';
+      document.getElementById('adminResultsBody').innerHTML = sortedRes.length ? sortedRes.map(r => {
+        const rk = rankMap.get(r.id) || { rank: '-', total: '-' };
+        return `<tr>
+          <td><span class="badge badge-gold">Rank #${rk.rank}</span></td>
+          <td><b>${escapeHtml(r.studentName || r.studentId)}</b></td><td>${escapeHtml(r.cls || '-')}</td><td>${escapeHtml(r.examTitle || '-')}</td>
+          <td><b>${r.score}/${r.totalMarks}</b></td><td>${r.percentage}%</td>
+          <td><span class="badge ${String(r.status).includes('Auto') ? 'badge-red' : 'badge-green'}">${escapeHtml(r.status || 'Submitted')}</span></td>
+          <td style="font-size:12px;">${new Date(r.submittedAt || Date.now()).toLocaleString()}</td>
+          <td style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="viewResultById('${r.id}')">View Answers</button>
+            <button class="btn btn-outline btn-sm" style="color:var(--red);" onclick="resetStudentAttempt('${escapeHtml(r.studentId || '')}')">Reset</button>
+          </td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="9" style="color:var(--muted);">No results submitted yet.</td></tr>';
     }
 
     function viewResultById(id) {
       const r = state.results.find(x => x.id === id); if (!r) return;
-      currentReviewResult = r;
-      document.getElementById('ansModalSummary').innerHTML = `<b>Student:</b> ${escapeHtml(r.studentName)} (${r.cls}) | <b>Exam:</b> ${escapeHtml(r.examTitle)} | <b>Score:</b> ${r.score}/${r.totalMarks} (${r.percentage}%) | <b>Status:</b> ${escapeHtml(r.status)}`;
+      const rk = computeExamRanks().get(r.id) || { rank: '-', total: '-' };
+      currentReviewResult = { ...r, _rank: rk.rank, _total: rk.total };
+      document.getElementById('ansModalSummary').innerHTML = `<b>Student:</b> ${escapeHtml(r.studentName)} (${r.cls}) | <b>Exam:</b> ${escapeHtml(r.examTitle)} | <b>Score:</b> ${r.score}/${r.totalMarks} (${r.percentage}%) | <b>Rank:</b> #${rk.rank} / ${rk.total} | <b>Status:</b> ${escapeHtml(r.status)}`;
       document.getElementById('ansModalBody').innerHTML = (r.review || []).map((item, idx) => {
         const cls = !item.chosenAnswer ? 'ans-skip' : (item.isCorrect ? 'ans-correct' : 'ans-wrong');
         return `<div class="ans-item ${cls}"><div style="font-weight:700; margin-bottom:4px;">Q${idx+1}. ${escapeHtml(item.question)} (${item.marks} mark)</div><div style="font-size:13px;">Your Answer: <b>${item.chosenAnswer ? item.chosenAnswer + ' (' + escapeHtml(item.options[item.chosenAnswer] || '') + ')' : 'Not Attempted'}</b><br>Correct Answer: <b style="color:var(--green);">${item.correctAnswer} (${escapeHtml(item.options[item.correctAnswer] || '')})</b></div></div>`;
@@ -879,7 +905,7 @@
       const rows = (r.review || []).map((item, idx) => `<div style="border:1px solid #ddd; padding:10px; margin-bottom:8px; border-radius:6px;"><div><b>Q${idx+1}. ${escapeHtml(item.question)}</b> (${item.marks} Mark)</div><div style="font-size:13px; margin-top:4px;">Your Answer: <b>${item.chosenAnswer ? item.chosenAnswer + ' - ' + escapeHtml(item.options[item.chosenAnswer] || '') : 'Skipped'}</b> | Correct: <b style="color:green;">${item.correctAnswer} - ${escapeHtml(item.options[item.correctAnswer] || '')}</b></div></div>`).join('');
       const win = window.open('', '_blank');
       if (win) {
-        win.document.write(`<html><body style="font-family:sans-serif; padding:20px;"><h2>EXAM PORTAL — Result Sheet</h2><p><b>Student:</b> ${escapeHtml(r.studentName)} (${r.cls}) | <b>Exam:</b> ${escapeHtml(r.examTitle)} | <b>Score:</b> ${r.score}/${r.totalMarks} (${r.percentage}%)</p><hr/>${rows}<script>window.onload=function(){window.print();}<\/script></body></html>`);
+        win.document.write(`<html><body style="font-family:sans-serif; padding:20px;"><h2>EXAM PORTAL — Result Sheet</h2><p><b>Student:</b> ${escapeHtml(r.studentName)} (${r.cls}) | <b>Exam:</b> ${escapeHtml(r.examTitle)} | <b>Score:</b> ${r.score}/${r.totalMarks} (${r.percentage}%) | <b>Rank:</b> #${r._rank || '-'} / ${r._total || '-'}</p><hr/>${rows}<script>window.onload=function(){window.print();}<\/script></body></html>`);
         win.document.close();
       } else window.print();
     }
