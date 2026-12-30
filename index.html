@@ -52,12 +52,12 @@
       font-family: inherit;
     }
 
-    /* Top Navigation Bar */
+    /* Clean Two-Row Header */
     .site-header {
       position: sticky;
       top: 0;
       z-index: 60;
-      background: rgba(255, 255, 255, 0.97);
+      background: rgba(255, 255, 255, 0.98);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
       box-shadow: 0 2px 12px rgba(11, 61, 105, 0.06);
@@ -66,11 +66,19 @@
     .nav-container {
       max-width: 1240px;
       margin: 0 auto;
-      padding: 10px 18px;
+      padding: 10px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-top-row {
+      width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
     }
 
     .brand {
@@ -81,8 +89,8 @@
     }
 
     .brand-logo-box {
-      width: 54px;
-      height: 44px;
+      width: 50px;
+      height: 40px;
       border-radius: var(--radius-sm);
       background: #07131f;
       border: 1px solid rgba(232, 139, 26, 0.45);
@@ -114,6 +122,7 @@
     }
 
     .brand-name {
+      display: block;
       font-size: 1.05rem;
       font-weight: 800;
       color: var(--blue-dark);
@@ -122,10 +131,11 @@
     }
 
     .brand-tagline {
-      font-size: 0.66rem;
+      display: block;
+      font-size: 0.65rem;
       font-weight: 700;
       color: var(--orange-dark);
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       white-space: nowrap;
       overflow: hidden;
@@ -133,27 +143,32 @@
     }
 
     .nav-links {
+      width: 100%;
       display: flex;
       align-items: center;
-      gap: 18px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--ink);
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+      padding-top: 8px;
+      border-top: 1px solid #edf2f7;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--blue-dark);
+    }
+
+    .nav-links a {
+      padding: 3px 6px;
+      border-radius: 6px;
+      transition: background 0.15s ease, color 0.15s ease;
     }
 
     .nav-links a:hover {
+      background: #eef5fc;
       color: var(--blue-primary);
     }
 
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
     .lang-select {
-      padding: 7px 9px;
+      padding: 6px 9px;
       border-radius: var(--radius-sm);
       border: 1px solid #c7d4e2;
       background: #fff;
@@ -161,56 +176,13 @@
       font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .lang-select:focus {
       outline: none;
       border-color: var(--blue-primary);
       box-shadow: 0 0 0 3px rgba(15, 92, 158, 0.14);
-    }
-
-    .btn-login-admin {
-      padding: 8px 13px;
-      border-radius: var(--radius-sm);
-      background: var(--blue-dark);
-      color: #fff;
-      font-size: 0.8rem;
-      font-weight: 700;
-      border: 1px solid var(--blue-dark);
-      transition: background 0.15s ease;
-      white-space: nowrap;
-    }
-
-    .btn-login-admin:hover {
-      background: var(--blue-deep);
-    }
-
-    .btn-login-student {
-      padding: 8px 13px;
-      border-radius: var(--radius-sm);
-      background: var(--orange-bright);
-      color: #fff;
-      font-size: 0.8rem;
-      font-weight: 700;
-      border: 1px solid var(--orange-dark);
-      transition: background 0.15s ease;
-      white-space: nowrap;
-    }
-
-    .btn-login-student:hover {
-      background: var(--orange-dark);
-    }
-
-    .menu-toggle {
-      display: none;
-      width: 40px;
-      height: 40px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--blue-dark);
-      font-size: 1.2rem;
-      cursor: pointer;
     }
 
     /* Full-width Hero Banner with Overlapping Enquiry Card */
@@ -227,7 +199,7 @@
         ),
         linear-gradient(135deg, #13395c 0%, #2a567d 52%, #7a4c1d 100%);
       color: #fff;
-      padding: 46px 18px 88px;
+      padding: 40px 18px 80px;
     }
 
     .hero-inner {
@@ -255,7 +227,7 @@
     }
 
     .hero h1 {
-      font-size: clamp(2rem, 4.2vw, 3.15rem);
+      font-size: clamp(1.9rem, 4.2vw, 3.15rem);
       font-weight: 800;
       line-height: 1.12;
       letter-spacing: -0.02em;
@@ -263,7 +235,7 @@
 
     .hero-subtitle {
       margin-top: 10px;
-      font-size: clamp(1.05rem, 2vw, 1.35rem);
+      font-size: clamp(1.02rem, 2vw, 1.35rem);
       font-weight: 600;
       color: #ffd99c;
     }
@@ -272,11 +244,11 @@
       margin-top: 14px;
       max-width: 590px;
       color: rgba(255, 255, 255, 0.9);
-      font-size: 0.98rem;
+      font-size: 0.96rem;
     }
 
     .hero-ctas {
-      margin-top: 24px;
+      margin-top: 22px;
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
@@ -351,10 +323,6 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
-    }
-
-    .form-group.full {
-      grid-column: 1 / -1;
     }
 
     .form-group label {
@@ -531,7 +499,7 @@
       color: var(--muted);
     }
 
-    /* ERP Portals & Academics Grid */
+    /* ERP Portals Grid */
     .cards-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
@@ -568,17 +536,6 @@
       font-size: 0.9rem;
       color: var(--muted);
       margin-top: 6px;
-    }
-
-    .url-pill {
-      margin-top: 10px;
-      padding: 7px 10px;
-      border-radius: 6px;
-      background: #f1f5f9;
-      font-size: 0.76rem;
-      color: var(--blue-deep);
-      word-break: break-all;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
     .card-link {
@@ -717,26 +674,6 @@
 
     /* Responsive Breakpoints */
     @media (max-width: 980px) {
-      .nav-links {
-        display: none;
-      }
-      .nav-links.is-open {
-        display: flex;
-        flex-direction: column;
-        position: absolute;
-        top: 100%;
-        left: 0;
-        right: 0;
-        background: #fff;
-        padding: 14px 18px;
-        border-bottom: 1px solid var(--border);
-        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
-      }
-      .menu-toggle {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-      }
       .hero-inner {
         grid-template-columns: 1fr;
       }
@@ -746,60 +683,61 @@
     }
 
     @media (max-width: 600px) {
-      .nav-actions .btn-login-admin,
-      .nav-actions .btn-login-student {
-        padding: 7px 9px;
-        font-size: 0.72rem;
+      .nav-container {
+        padding: 8px 12px;
+        gap: 6px;
+      }
+      .brand-name {
+        font-size: 0.96rem;
+      }
+      .brand-tagline {
+        font-size: 0.6rem;
+      }
+      .nav-links {
+        gap: 4px 12px;
+        font-size: 0.78rem;
+        padding-top: 6px;
       }
       .form-grid {
         grid-template-columns: 1fr;
       }
       .hero {
-        padding: 32px 14px 64px;
+        padding: 28px 14px 64px;
       }
     }
   </style>
 </head>
 <body>
-  <!-- Top Navigation Bar -->
+  <!-- Clean Two-Row Header -->
   <header class="site-header">
     <div class="nav-container">
-      <a href="#top" class="brand" aria-label="B.S.D.L.V.I.C. Home">
-        <span class="brand-logo-box">
-          <!-- Embedded inline BSDLVIC crest: orange figures above blue open book -->
-          <svg viewBox="0 0 120 84" width="48" height="34" role="img" aria-label="BSDLVIC Crest">
-            <circle cx="43" cy="24" r="9.5" fill="#e88b1a" />
-            <path d="M24 38 C34 43, 47 40, 56 17 L56 47 C45 45, 34 43, 24 38 Z" fill="#e88b1a" />
-            <circle cx="77" cy="24" r="9.5" fill="#e88b1a" />
-            <path d="M96 38 C86 43, 73 40, 64 17 L64 47 C75 45, 86 43, 96 38 Z" fill="#e88b1a" />
-            <path d="M16 46 Q43 58 60 66 Q77 58 104 46 L94 75 Q60 80 26 75 Z" fill="#0f5c9e" />
-            <path d="M60 24 L67 56 L60 66 L53 56 Z" fill="#0f5c9e" />
-          </svg>
-          <!-- Optional /logo.png fallback when hosted alongside index.html -->
-          <img
-            id="crest-fallback-img"
-            class="fallback-logo"
-            src="/logo.png"
-            alt="B.S.D.L.V.I.C. Logo"
-            onload="this.classList.add('is-loaded')"
-            onerror="this.classList.remove('is-loaded')"
-          />
-        </span>
-        <span class="brand-text">
-          <span class="brand-name">B.S.D.L.V.I.C.</span>
-          <span class="brand-tagline">EDUCATION IS POWERFUL WEAPON</span>
-        </span>
-      </a>
+      <!-- Row 1: Logo + Title + Language -->
+      <div class="header-top-row">
+        <a href="#top" class="brand" aria-label="B.S.D.L.V.I.C. Home">
+          <span class="brand-logo-box">
+            <svg viewBox="0 0 120 84" width="44" height="32" role="img" aria-label="BSDLVIC Crest">
+              <circle cx="43" cy="24" r="9.5" fill="#e88b1a" />
+              <path d="M24 38 C34 43, 47 40, 56 17 L56 47 C45 45, 34 43, 24 38 Z" fill="#e88b1a" />
+              <circle cx="77" cy="24" r="9.5" fill="#e88b1a" />
+              <path d="M96 38 C86 43, 73 40, 64 17 L64 47 C75 45, 86 43, 96 38 Z" fill="#e88b1a" />
+              <path d="M16 46 Q43 58 60 66 Q77 58 104 46 L94 75 Q60 80 26 75 Z" fill="#0f5c9e" />
+              <path d="M60 24 L67 56 L60 66 L53 56 Z" fill="#0f5c9e" />
+            </svg>
+            <img
+              id="crest-fallback-img"
+              class="fallback-logo"
+              src="/logo.png"
+              alt="B.S.D.L.V.I.C. Logo"
+              onload="this.classList.add('is-loaded')"
+              onerror="this.classList.remove('is-loaded')"
+            />
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">B.S.D.L.V.I.C.</span>
+            <span class="brand-tagline">EDUCATION IS POWERFUL WEAPON</span>
+          </span>
+        </a>
 
-      <nav id="primary-nav" class="nav-links" aria-label="Primary Navigation">
-        <a href="#about" data-i18n="navAbout">About Us</a>
-        <a href="#academics" data-i18n="navAcademics">Academics</a>
-        <a href="#enquiry-card" data-i18n="navAdmissions">Admissions</a>
-        <a href="#erp-portals" data-i18n="navPortals">ERP Portals</a>
-        <a href="#contact" data-i18n="navContact">Contact</a>
-      </nav>
-
-      <div class="nav-actions">
         <select
           id="lang-select"
           class="lang-select"
@@ -809,35 +747,16 @@
           <option value="en" selected>English</option>
           <option value="hi">हिन्दी</option>
         </select>
-        <a
-          class="btn-login-admin"
-          href="https://simptionsmartsoftware.com/bsdlvic/"
-          target="_blank"
-          rel="noopener noreferrer"
-          data-i18n="adminLogin"
-        >
-          Admin / Teacher Login
-        </a>
-        <a
-          class="btn-login-student"
-          href="https://student.bsdlvic.simptionsmartsoftware.com/login"
-          target="_blank"
-          rel="noopener noreferrer"
-          data-i18n="studentLogin"
-        >
-          Student Login
-        </a>
-        <button
-          type="button"
-          class="menu-toggle"
-          aria-expanded="false"
-          aria-controls="primary-nav"
-          aria-label="Toggle Menu"
-          onclick="toggleNav()"
-        >
-          &#9776;
-        </button>
       </div>
+
+      <!-- Row 2: Clean Navigation Links -->
+      <nav id="primary-nav" class="nav-links" aria-label="Primary Navigation">
+        <a href="#about" data-i18n="navAbout">About Us</a>
+        <a href="#erp-portals" data-i18n="navAcademics">Academics</a>
+        <a href="#enquiry-card" data-i18n="navAdmissions">Admissions</a>
+        <a href="#erp-portals" data-i18n="navPortals">ERP Portals</a>
+        <a href="#contact" data-i18n="navContact">Contact</a>
+      </nav>
     </div>
   </header>
 
@@ -1170,17 +1089,6 @@
         examCardTitle: 'Online Exam Portal',
         examCardCopy: 'Register with your student ID, attempt scheduled online CBT exams, and download result PDFs.',
         examCardCta: 'Open Online Exam Portal \u2192',
-        acadKicker: 'Academic Desk',
-        acadHeading: 'Notices, Model Papers &amp; Support',
-        noticeTitle: 'School Notices &amp; Circulars',
-        noticeCopy: 'View holiday circulars, parent-teacher meeting schedules, and examination instructions.',
-        noticeCta: 'Notices &amp; Circulars \u2192',
-        papersTitle: 'U.P. Board Model Papers',
-        papersCopy: 'Access syllabus outlines, sample question papers, and revision sets for Classes IX to XII.',
-        papersCta: 'Model Papers \u2192',
-        supportTitle: 'Office &amp; ERP Helpdesk',
-        supportCopy: 'Need help with credentials, admissions, or TC guidance? Reach out to the college office.',
-        supportCta: 'Email bsdlvhs@gmail.com',
         footerContactTitle: 'Official Contact',
         footerNoticeTitle: 'Portal Notice',
         footerNoticeCopy: 'Authorized ERP access only.',
@@ -1247,23 +1155,12 @@
         examCardTitle: '\u0911\u0928\u0932\u093e\u0907\u0928 \u092a\u0930\u0940\u0915\u094d\u0937\u093e \u092a\u094b\u0930\u094d\u091f\u0932',
         examCardCopy: '\u0905\u092a\u0928\u0947 \u0938\u094d\u091f\u0942\u0921\u0947\u0902\u091f ID \u0938\u0947 \u0930\u091c\u093f\u0938\u094d\u091f\u0930 \u0915\u0930\u0947\u0902, \u0911\u0928\u0932\u093e\u0907\u0928 CBT \u092a\u0930\u0940\u0915\u094d\u0937\u093e \u0926\u0947\u0902 \u0914\u0930 \u0930\u093f\u091c\u0932\u094d\u091f PDF \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0915\u0930\u0947\u0902\u0964',
         examCardCta: '\u0911\u0928\u0932\u093e\u0907\u0928 \u092a\u0930\u0940\u0915\u094d\u0937\u093e \u092a\u094b\u0930\u094d\u091f\u0932 \u0916\u094b\u0932\u0947\u0902 \u2192',
-        acadKicker: '\u0936\u0948\u0915\u094d\u0937\u0923\u093f\u0915 \u0921\u0947\u0938\u094d\u0915',
-        acadHeading: '\u0928\u094b\u091f\u093f\u0938, \u092e\u0949\u0921\u0932 \u092a\u0947\u092a\u0930 \u0914\u0930 \u0938\u0939\u093e\u092f\u0924\u093e',
-        noticeTitle: '\u0935\u093f\u0926\u094d\u092f\u093e\u0932\u092f \u0928\u094b\u091f\u093f\u0938 \u0935 \u092a\u0930\u093f\u092a\u0924\u094d\u0930',
-        noticeCopy: '\u0905\u0935\u0915\u093e\u0936, \u0905\u092d\u093f\u092d\u093e\u0935\u0915 \u092c\u0948\u0920\u0915 \u0914\u0930 \u092a\u0930\u0940\u0915\u094d\u0937\u093e \u0928\u093f\u0930\u094d\u0926\u0947\u0936 \u0926\u0947\u0916\u0947\u0902\u0964',
-        noticeCta: '\u0928\u094b\u091f\u093f\u0938 \u0935 \u092a\u0930\u093f\u092a\u0924\u094d\u0930 \u2192',
-        papersTitle: '\u092f\u0942.\u092a\u0940. \u092c\u094b\u0930\u094d\u0921 \u092e\u0949\u0921\u0932 \u092a\u0947\u092a\u0930',
-        papersCopy: '\u0915\u0915\u094d\u0937\u093e 9 \u0938\u0947 12 \u0915\u0947 \u0932\u093f\u090f \u0938\u093f\u0932\u0947\u092c\u0938, \u092e\u0949\u0921\u0932 \u092a\u0947\u092a\u0930 \u0914\u0930 \u092a\u094d\u0930\u0948\u0915\u094d\u091f\u093f\u0938 \u0938\u0947\u091f\u0964',
-        papersCta: '\u092e\u0949\u0921\u0932 \u092a\u0947\u092a\u0930 \u2192',
-        supportTitle: '\u0915\u093e\u0930\u094d\u092f\u093e\u0932\u092f \u0935 ERP \u0939\u0947\u0932\u094d\u092a\u0921\u0947\u0938\u094d\u0915',
-        supportCopy: '\u0932\u0949\u0917\u093f\u0928, \u092a\u094d\u0930\u0935\u0947\u0936 \u092f\u093e TC \u0938\u0939\u093e\u092f\u0924\u093e \u0915\u0947 \u0932\u093f\u090f \u0915\u0949\u0932\u0947\u091c \u0915\u093e\u0930\u094d\u092f\u093e\u0932\u092f \u0938\u0947 \u0938\u0902\u092a\u0930\u094d\u0915 \u0915\u0930\u0947\u0902\u0964',
-        supportCta: 'bsdlvhs@gmail.com \u092a\u0930 \u0908\u092e\u0947\u0932 \u0915\u0930\u0947\u0902',
         footerContactTitle: '\u0906\u0927\u093f\u0915\u093e\u0930\u093f\u0915 \u0938\u0902\u092a\u0930\u094d\u0915',
         footerNoticeTitle: '\u092a\u094b\u0930\u094d\u091f\u0932 \u0938\u0942\u091a\u0928\u093e',
         footerNoticeCopy: '\u0915\u0947\u0935\u0932 \u0905\u0927\u093f\u0915\u0943\u0924 ERP \u092a\u094d\u0930\u0935\u0947\u0936\u0964',
         footerRights: '\u0938\u0930\u094d\u0935\u093e\u0927\u093f\u0915\u0930 \u0938\u0941\u0930\u0915\u094d\u0937\u093f\u0924\u0964',
         helpHeader: 'B.S.D.L.V.I.C. \u0924\u094d\u0930\u0941\u0930\u0902\u0924 \u0938\u0939\u093e\u092f\u0924\u093e',
-        helpFab: '\u0938\u0939\u093e\u0924\u093e \u0935 ERP'
+        helpFab: '\u0938\u0939\u093e\u092f\u0924\u093e \u0935 ERP'
       }
     };
 
@@ -1294,16 +1191,6 @@
       });
     }
 
-    // Mobile navigation drawer toggle
-    function toggleNav() {
-      const nav = document.getElementById('primary-nav');
-      const btn = document.querySelector('.menu-toggle');
-      if (!nav || !btn) return;
-      const open = nav.classList.toggle('is-open');
-      btn.setAttribute('aria-expanded', String(open));
-    }
-
-    // Floating help panel toggle
     function toggleHelp(forceState) {
       const panel = document.getElementById('help-panel');
       const fab = document.querySelector('.help-fab');
@@ -1313,7 +1200,6 @@
       fab.setAttribute('aria-expanded', String(nextState));
     }
 
-    // Build WhatsApp and mailto inquiry summary without backend or payment gateway
     document.addEventListener('DOMContentLoaded', () => {
       const yearEl = document.getElementById('year');
       if (yearEl) {
