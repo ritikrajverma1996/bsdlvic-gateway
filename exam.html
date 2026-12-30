@@ -2,703 +2,846 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>EXAM PORTAL</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- SheetJS for Excel/CSV Upload & Download -->
+  <!-- SheetJS for Excel/CSV Upload & Sample Download -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <!-- Firebase Compat SDK (Firestore) -->
+  <!-- Firebase v10 Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
-    body {
-      font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+    :root {
+      --navy: #0a2240;
+      --navy-light: #133561;
+      --gold: #f59e0b;
+      --gold-dark: #d97706;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #16a34a;
+      --red: #dc2626;
+      --blue: #2563eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* Top Header */
+    .navbar {
+      background: var(--navy);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .navbar.hidden { display: none !important; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: 0.5px; }
+    .brand-badge {
+      background: var(--gold);
+      color: var(--navy);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 900;
+    }
+    .nav-btns { display: flex; gap: 8px; }
+    .nav-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      background: var(--navy-light);
+      color: #fff;
+      transition: 0.2s;
+    }
+    .nav-btn.active { background: var(--gold); color: var(--navy); }
+
+    .container { max-width: 1080px; margin: 18px auto; padding: 0 14px; }
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      border: 1px solid var(--border);
+    }
+    .card h2 { font-size: 19px; margin-bottom: 14px; color: var(--navy); }
+    .card h3 { font-size: 16px; margin-bottom: 10px; color: var(--navy); }
+
+    .grid { display: grid; gap: 12px; }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+
+    label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      background: #fff;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--navy); box-shadow: 0 0 0 2px rgba(10,34,64,0.1); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-primary:hover { background: var(--navy-light); }
+    .btn-gold { background: var(--gold); color: var(--navy); }
+    .btn-gold:hover { background: var(--gold-dark); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1px solid #cbd5e1; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-red { background: #fee2e2; color: #991b1b; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; color: #475569; font-weight: 700; font-size: 12px; text-transform: uppercase; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    .upload-box {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 16px;
+      background: #f8fafc;
+      margin-bottom: 12px;
+    }
+    .draft-preview {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 10px;
+      padding: 12px;
+      margin: 12px 0;
+    }
+    .q-preview-list { max-height: 200px; overflow-y: auto; margin-top: 8px; font-size: 13px; }
+    .q-preview-item { padding: 6px 8px; border-bottom: 1px solid #e0f2fe; display: flex; justify-content: space-between; gap: 8px; }
+
+    /* CBT Exam Screen (Compact Mobile Fullscreen) */
+    .exam-screen { max-width: 780px; margin: 0 auto; padding: 10px; }
+    .exam-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      gap: 8px;
+    }
+    .timer-pill {
+      background: #fee2e2;
+      color: var(--red);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .q-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+    .q-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; font-weight: 700; }
+    .q-text { font-size: 16px; font-weight: 700; line-height: 1.4; margin-bottom: 12px; color: var(--text); }
+    .opt-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .opt-btn.selected { border-color: var(--navy); background: #eff6ff; font-weight: 700; }
+    .opt-letter {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
       background: #f1f5f9;
-      color: #0f172a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 12px;
+      flex-shrink: 0;
     }
-    .btn-primary {
-      background: #0b69b8;
-      color: #ffffff;
+    .opt-btn.selected .opt-letter { background: var(--navy); color: #fff; }
+    .exam-actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 14px;
     }
-    .btn-primary:hover {
-      background: #095290;
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
     }
-    @media print {
-      .no-print { display: none !important; }
-      body { background: #ffffff !important; }
-      .print-area { box-shadow: none !important; border: none !important; padding: 0 !important; }
+    .ans-item { padding: 12px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 10px; }
+    .ans-correct { border-left: 4px solid var(--green); background: #f0fdf4; }
+    .ans-wrong { border-left: 4px solid var(--red); background: #fef2f2; }
+    .ans-skip { border-left: 4px solid #94a3b8; background: #f8fafc; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 1200;
+      display: none;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
     }
+    .toast.show { display: block; }
+    .hidden { display: none !important; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
 
-  <!-- Top Navbar (Auto-hides during active exam) -->
-  <header id="topNavbar" class="no-print bg-[#0a2540] text-white shadow-md sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-amber-500 text-[#0a2540] font-black flex items-center justify-center text-lg shadow">
-          EX
-        </div>
-        <div>
-          <h1 class="text-lg font-black tracking-wide leading-tight">EXAM PORTAL</h1>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <button id="navStudentBtn" onclick="switchMainMode('student')" class="px-4 py-2 rounded-xl text-sm font-bold bg-amber-500 text-[#0a2540] shadow">
-          Student Portal
-        </button>
-        <button id="navAdminBtn" onclick="switchMainMode('admin')" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-800 hover:bg-slate-700 text-white">
-          Admin Panel
-        </button>
-      </div>
+  <!-- Top Navbar (Hidden during active CBT exam) -->
+  <header class="navbar" id="topNavbar">
+    <div class="brand">
+      <span class="brand-badge">EX</span>
+      <span>EXAM PORTAL</span>
+    </div>
+    <div class="nav-btns">
+      <button class="nav-btn active" id="navStudentBtn" onclick="switchView('student')">Student Portal</button>
+      <button class="nav-btn" id="navAdminBtn" onclick="switchView('admin')">Admin Panel</button>
     </div>
   </header>
 
-  <!-- Toast Message Container -->
-  <div id="toastContainer" class="no-print fixed bottom-4 right-4 z-50 space-y-2 max-w-sm"></div>
-
-  <!-- Confirm Modal -->
-  <div id="confirmModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
-      <h3 id="confirmModalTitle" class="text-lg font-extrabold text-[#0a2540]">Confirm</h3>
-      <p id="confirmModalMsg" class="text-sm text-slate-600 mt-2"></p>
-      <div class="mt-5 flex justify-end gap-2">
-        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold">Cancel</button>
-        <button id="confirmModalOkBtn" class="px-4 py-2 rounded-xl bg-[#0b69b8] hover:bg-[#095290] text-white text-sm font-bold">Confirm</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Registration Success Modal -->
-  <div id="regSuccessModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 text-center space-y-3">
-      <div class="w-12 h-12 mx-auto rounded-full bg-green-100 text-green-700 flex items-center justify-center text-2xl font-black">✓</div>
-      <h3 class="text-lg font-black text-[#0a2540]">Registration Successful!</h3>
-      <p class="text-xs font-bold text-slate-700 bg-slate-100 rounded-xl py-2 px-3">
-        Student ID: <span id="regSuccessUserId" class="text-[#0b69b8] font-mono"></span>
-      </p>
-      <p class="text-sm text-slate-600">
-        Contact your school for approval before logging in.
-      </p>
-      <button onclick="closeRegSuccessModal()" class="w-full py-2.5 rounded-xl btn-primary text-sm font-extrabold shadow">
-        OK
-      </button>
-    </div>
-  </div>
-
-  <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6">
-
-    <!-- ==================== STUDENT PORTAL ==================== -->
-    <section id="studentSection" class="space-y-4">
-
-      <!-- 1. Student Auth (Login / Register) -->
-      <div id="studentAuthView" class="max-w-md mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mt-4">
-        <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50">
-          <button id="tabStudentLogin" onclick="toggleStudentAuthTab('login')" class="py-3 text-sm font-extrabold text-[#0b69b8] border-b-2 border-[#0b69b8] bg-white">
-            Student Login
-          </button>
-          <button id="tabStudentRegister" onclick="toggleStudentAuthTab('register')" class="py-3 text-sm font-bold text-slate-500">
-            New Registration
-          </button>
-        </div>
-
-        <!-- Login Form -->
-        <form id="studentLoginForm" onsubmit="handleStudentLogin(event)" class="p-6 space-y-4">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">User ID</label>
-            <input id="loginUserId" type="text" required placeholder="e.g. student1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0b69b8]" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
-            <input id="loginPassword" type="password" required placeholder="Enter password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0b69b8]" />
-          </div>
-          <button type="submit" class="w-full py-2.5 rounded-xl btn-primary text-sm font-extrabold shadow">
-            Login to Exam Portal
-          </button>
-        </form>
-
-        <!-- Register Form -->
-        <form id="studentRegisterForm" onsubmit="handleStudentRegister(event)" class="hidden p-6 space-y-3">
-          <div class="grid grid-cols-2 gap-3">
-            <div class="col-span-2">
-              <label class="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
-              <input id="regName" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Class *</label>
-              <select id="regClass" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Roll No *</label>
-              <input id="regRoll" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-            </div>
-            <div class="col-span-2">
-              <label class="block text-xs font-bold text-slate-700 mb-1">Mobile No *</label>
-              <input id="regMobile" type="tel" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Create User ID *</label>
-              <input id="regUserId" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Password *</label>
-              <input id="regPassword" type="password" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-            </div>
-          </div>
-          <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-2.5">
-            Note: New registrations stay <strong>Pending Approval</strong> until approved by the Admin.
-          </p>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-[#0a2540] text-sm font-extrabold shadow">
-            Submit Registration
-          </button>
-        </form>
+  <!-- STUDENT PORTAL -->
+  <main class="container" id="studentView">
+    <!-- Auth Card -->
+    <div class="card" id="studentAuthCard" style="max-width:520px; margin: 20px auto;">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabStuLogin" onclick="setStuAuthTab('login')">Student Login</button>
+        <button class="tab-btn" id="tabStuReg" onclick="setStuAuthTab('register')">New Registration</button>
       </div>
 
-      <!-- 2. Student Dashboard -->
-      <div id="studentDashView" class="hidden space-y-5">
-        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-lg sm:text-xl font-extrabold text-[#0a2540]">Welcome, <span id="stDashName"></span></h2>
-            <p class="text-xs sm:text-sm text-slate-500 font-medium" id="stDashMeta"></p>
-          </div>
-          <button onclick="logoutStudent()" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-sm font-bold border border-red-200">
-            Logout
-          </button>
+      <!-- Login Form -->
+      <div id="stuLoginForm">
+        <div style="margin-bottom:12px;">
+          <label>Student ID *</label>
+          <input type="text" id="stuLoginId" placeholder="Enter your Student ID" />
         </div>
+        <div style="margin-bottom:14px;">
+          <label>Password *</label>
+          <input type="password" id="stuLoginPass" placeholder="Enter password" />
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="studentLogin()">Login to Exam Portal</button>
+      </div>
 
+      <!-- Register Form -->
+      <div id="stuRegForm" class="hidden">
+        <div class="grid grid-2" style="margin-bottom:10px;">
+          <div>
+            <label>Full Name *</label>
+            <input type="text" id="regName" placeholder="Student Name" />
+          </div>
+          <div>
+            <label>Class *</label>
+            <select id="regClass"></select>
+          </div>
+        </div>
+        <div class="grid grid-2" style="margin-bottom:10px;">
+          <div>
+            <label>Roll Number *</label>
+            <input type="text" id="regRoll" placeholder="e.g. 12" />
+          </div>
+          <div>
+            <label>Create Student ID *</label>
+            <input type="text" id="regId" placeholder="e.g. rahul10" />
+          </div>
+        </div>
+        <div style="margin-bottom:14px;">
+          <label>Password *</label>
+          <input type="password" id="regPass" placeholder="Create password" />
+        </div>
+        <button class="btn btn-gold" style="width:100%;" onclick="registerStudent()">Submit Registration</button>
+      </div>
+    </div>
+
+    <!-- Student Dashboard -->
+    <div id="studentDashboard" class="hidden">
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
         <div>
-          <h3 class="text-base font-extrabold text-[#0a2540] mb-3">Available Exams for Your Class</h3>
-          <div id="studentExamsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          <h2 style="margin-bottom:4px;" id="stuWelcome">Welcome</h2>
+          <div style="font-size:13px; color:var(--muted);" id="stuMeta"></div>
         </div>
-
-        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200">
-          <h3 class="text-base font-extrabold text-[#0a2540] mb-3">My Attempt History</h3>
-          <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left">
-              <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
-                <tr>
-                  <th class="px-3 py-2">Exam</th>
-                  <th class="px-3 py-2">Score</th>
-                  <th class="px-3 py-2">%</th>
-                  <th class="px-3 py-2">Date</th>
-                  <th class="px-3 py-2 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody id="studentHistoryBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
+        <button class="btn btn-outline btn-sm" style="color:var(--red); border-color:#fecaca;" onclick="logoutStudent()">Logout</button>
       </div>
 
-      <!-- 3. Active CBT Exam View (Mobile Full-Screen Friendly) -->
-      <div id="studentExamView" class="hidden space-y-2.5 sm:space-y-3">
-        <div class="bg-white rounded-2xl p-2.5 sm:p-4 shadow-sm border border-slate-200 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <h2 id="activeExamTitle" class="text-sm sm:text-lg font-extrabold text-[#0a2540] truncate">Exam</h2>
-            <p class="hidden sm:block text-xs text-slate-500 font-medium">Questions &amp; options are randomly shuffled</p>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <div class="px-2.5 py-1.5 rounded-xl bg-red-50 border border-red-200 text-red-700 font-extrabold text-xs sm:text-sm tabular-nums">
-              ⏱ <span id="examTimerText">00:00</span>
-            </div>
-            <button onclick="askSubmitExam()" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs sm:text-sm font-extrabold shadow">
-              Submit
-            </button>
-          </div>
-        </div>
+      <h3 style="margin: 14px 4px 10px; color:var(--navy);">Available Exams for Your Class</h3>
+      <div id="stuExamsList" class="grid grid-2"></div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-4 gap-2.5 sm:gap-4">
-          <!-- Question Card -->
-          <div class="lg:col-span-3 bg-white rounded-2xl p-3.5 sm:p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
-                <span id="qNumberBadge" class="px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0b69b8] text-xs font-extrabold">Question 1</span>
-                <span id="qMarksBadge" class="text-xs font-bold text-slate-500">1 Mark</span>
-              </div>
-              <p id="qText" class="text-sm sm:text-lg font-bold text-slate-900 mt-2.5 sm:mt-3 leading-snug"></p>
-              <div id="qOptionsContainer" class="mt-2.5 sm:mt-4 space-y-2"></div>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 mt-3 border-t border-slate-100">
-              <div class="flex flex-wrap gap-1.5">
-                <button onclick="prevQuestion()" class="px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold">
-                  ← Prev
-                </button>
-                <button onclick="clearCurrentResponse()" class="px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold">
-                  Clear
-                </button>
-                <button onclick="toggleMarkReview()" class="px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-800 text-xs sm:text-sm font-bold">
-                  Review
-                </button>
-              </div>
-              <button onclick="nextQuestion()" class="px-3.5 py-1.5 sm:px-5 sm:py-2.5 rounded-xl btn-primary text-xs sm:text-sm font-extrabold shadow">
-                Save &amp; Next →
-              </button>
-            </div>
-          </div>
-
-          <!-- Question Palette -->
-          <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200 h-fit">
-            <h3 class="text-xs font-extrabold text-[#0a2540] uppercase tracking-wider mb-2">Question Palette</h3>
-            <div id="paletteGrid" class="grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-5 gap-1.5"></div>
-            <div class="mt-3 pt-2 border-t border-slate-100 grid grid-cols-2 gap-1.5 text-[11px] text-slate-600 font-semibold">
-              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-green-600 inline-block"></span> Answered</span>
-              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-red-500 inline-block"></span> Not Answered</span>
-              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-purple-600 inline-block"></span> Review</span>
-              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-slate-200 inline-block"></span> Not Visited</span>
-            </div>
-          </div>
+      <div class="card" style="margin-top:18px;">
+        <h2>My Attempt History</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Exam</th><th>Score</th><th>%</th><th>Date</th><th>Action</th></tr>
+            </thead>
+            <tbody id="stuHistoryBody"></tbody>
+          </table>
         </div>
       </div>
-
-      <!-- 4. Result & Answer Key View -->
-      <div id="studentResultView" class="hidden space-y-4">
-        <div class="print-area bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200">
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
-            <div>
-              <h2 class="text-xl font-black text-[#0a2540]">Exam Result &amp; Answer Analysis</h2>
-              <p id="resExamMeta" class="text-sm text-slate-600 mt-0.5"></p>
-            </div>
-            <div class="no-print flex flex-wrap gap-2">
-              <button onclick="printResultPdf()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-[#0a2540] text-sm font-extrabold">
-                Download / Print PDF
-              </button>
-              <button onclick="updatePortalViews()" class="px-4 py-2 rounded-xl btn-primary text-sm font-bold">
-                Back to Dashboard
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-5">
-            <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-center">
-              <div class="text-xs font-bold text-[#0b69b8]">Score</div>
-              <div id="resScore" class="text-2xl font-black text-[#0a2540]">0/0</div>
-            </div>
-            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-center">
-              <div class="text-xs font-bold text-amber-700">Percentage</div>
-              <div id="resPercent" class="text-2xl font-black text-amber-800">0%</div>
-            </div>
-            <div class="p-3.5 rounded-xl bg-green-50 border border-green-200 text-center">
-              <div class="text-xs font-bold text-green-700">Correct</div>
-              <div id="resCorrect" class="text-2xl font-black text-green-800">0</div>
-            </div>
-            <div class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-center">
-              <div class="text-xs font-bold text-red-700">Wrong</div>
-              <div id="resWrong" class="text-2xl font-black text-red-800">0</div>
-            </div>
-          </div>
-
-          <h3 class="text-base font-extrabold text-[#0a2540] mb-3">Question-wise Review</h3>
-          <div id="resReviewList" class="space-y-3"></div>
-        </div>
-      </div>
-
-    </section>
-
-    <!-- ==================== ADMIN PANEL ==================== -->
-    <section id="adminSection" class="hidden space-y-5">
-
-      <!-- Admin Login Gate -->
-      <div id="adminLoginView" class="max-w-md mx-auto bg-white rounded-2xl p-6 shadow-sm border border-slate-200 mt-6">
-        <h2 class="text-xl font-black text-[#0a2540]">Admin Login</h2>
-        <p class="text-xs text-slate-500 mt-1 mb-4">Sign in to manage exams, questions, students &amp; results.</p>
-        <form onsubmit="handleAdminLogin(event)" class="space-y-4">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Admin ID</label>
-            <input id="adminIdInput" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
-            <input id="adminPassInput" type="password" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
-          </div>
-          <button type="submit" class="w-full py-2.5 rounded-xl btn-primary text-sm font-extrabold shadow">
-            Sign In
-          </button>
-        </form>
-      </div>
-
-      <!-- Admin Dashboard -->
-      <div id="adminDashView" class="hidden space-y-5">
-        <div class="no-print bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap gap-2">
-            <button id="adTabExams" onclick="switchAdminTab('exams')" class="px-4 py-2 rounded-xl text-sm font-extrabold btn-primary">
-              Exams &amp; Questions
-            </button>
-            <button id="adTabStudents" onclick="switchAdminTab('students')" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700">
-              Manage Students
-            </button>
-            <button id="adTabResults" onclick="switchAdminTab('results')" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700">
-              Results &amp; Reset
-            </button>
-          </div>
-          <button onclick="logoutAdmin()" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-sm font-bold border border-red-200">
-            Admin Logout
-          </button>
-        </div>
-
-        <!-- Admin Tab 1: Exams & Questions -->
-        <div id="adminExamsTab" class="space-y-5">
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
-            <h2 class="text-lg font-extrabold text-[#0a2540]">Create New Exam</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-              <div class="sm:col-span-2">
-                <label class="block text-xs font-bold text-slate-700 mb-1">Exam Title *</label>
-                <input id="newExamTitle" type="text" placeholder="e.g. Science Unit Test" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Class *</label>
-                <select id="newExamClass" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Duration (Min) *</label>
-                <input id="newExamDuration" type="number" min="1" value="15" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-              </div>
-              <div class="sm:col-span-2">
-                <label class="block text-xs font-bold text-slate-700 mb-1">Start Date &amp; Time <span class="font-normal text-slate-400">(Optional)</span></label>
-                <input id="newExamStart" type="datetime-local" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
-              </div>
-              <div class="sm:col-span-2">
-                <label class="block text-xs font-bold text-slate-700 mb-1">End Date &amp; Time <span class="font-normal text-slate-400">(Optional)</span></label>
-                <input id="newExamEnd" type="datetime-local" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
-              </div>
-            </div>
-
-            <!-- Question Mode Switch -->
-            <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
-              <button id="qModeExcelBtn" onclick="setQuestionMode('excel')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[#0a2540] text-white">
-                Upload Excel / CSV
-              </button>
-              <button id="qModeManualBtn" onclick="setQuestionMode('manual')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">
-                Add Manually
-              </button>
-              <button onclick="downloadSampleQuestionExcel()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 ml-auto">
-                Download Sample Excel
-              </button>
-            </div>
-
-            <!-- Excel Mode -->
-            <div id="qExcelBox" class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300">
-              <input id="questionExcelInput" type="file" accept=".xlsx,.xls,.csv" onchange="handleQuestionExcel(event)" class="text-sm w-full" />
-              <p class="text-[11px] text-slate-500 mt-1">Columns: <code>question, optionA, optionB, optionC, optionD, correctAnswer, marks</code></p>
-            </div>
-
-            <!-- Manual Mode -->
-            <div id="qManualBox" class="hidden p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-              <input id="mQText" type="text" placeholder="Enter question text..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <input id="mOptA" type="text" placeholder="Option A" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
-                <input id="mOptB" type="text" placeholder="Option B" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
-                <input id="mOptC" type="text" placeholder="Option C" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
-                <input id="mOptD" type="text" placeholder="Option D" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
-              </div>
-              <div class="flex flex-wrap items-center gap-3">
-                <select id="mCorrect" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
-                  <option value="A">Correct: A</option>
-                  <option value="B">Correct: B</option>
-                  <option value="C">Correct: C</option>
-                  <option value="D">Correct: D</option>
-                </select>
-                <input id="mMarks" type="number" min="1" value="1" class="w-24 px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" placeholder="Marks" />
-                <button onclick="addManualQuestion()" class="px-4 py-2 rounded-xl btn-primary text-xs font-extrabold">
-                  + Add Question
-                </button>
-              </div>
-            </div>
-
-            <!-- Draft Selection & Random Picker -->
-            <div id="draftQuestionsSection" class="hidden space-y-3 pt-2 border-t border-slate-200">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <h3 class="text-sm font-extrabold text-[#0a2540]">Draft Questions (<span id="draftSelectedCount">0</span> / <span id="draftTotalCount">0</span> selected)</h3>
-                <div class="flex flex-wrap items-center gap-2">
-                  <button onclick="toggleAllDrafts(true)" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold">Select All</button>
-                  <button onclick="toggleAllDrafts(false)" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold">Clear</button>
-                  <input id="randomPickInput" type="number" min="1" placeholder="N" class="w-16 px-2 py-1 rounded-lg border border-slate-300 text-xs" />
-                  <button onclick="pickRandomDrafts()" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold">Pick Random</button>
-                </div>
-              </div>
-              <div id="draftQuestionsList" class="max-h-64 overflow-y-auto space-y-2 pr-1"></div>
-              <button onclick="publishExam()" class="px-5 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-sm font-extrabold shadow">
-                Publish Exam
-              </button>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-            <h3 class="text-base font-extrabold text-[#0a2540] mb-3">Published Exams</h3>
-            <div id="adminExamsList" class="space-y-3"></div>
-          </div>
-        </div>
-
-        <!-- Admin Tab 2: Students -->
-        <div id="adminStudentsTab" class="hidden space-y-5">
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <form onsubmit="handleAdminAddStudent(event)" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
-              <h3 class="text-base font-extrabold text-[#0a2540]">Add Single Student</h3>
-              <div class="grid grid-cols-2 gap-2.5">
-                <input id="adStName" type="text" required placeholder="Full Name" class="col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-                <select id="adStClass" required class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
-                <input id="adStRoll" type="text" required placeholder="Roll No" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-                <input id="adStMobile" type="tel" required placeholder="Mobile" class="col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-                <input id="adStUserId" type="text" required placeholder="User ID" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-                <input id="adStPass" type="text" required placeholder="Password" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-              </div>
-              <button type="submit" class="px-4 py-2 rounded-xl btn-primary text-sm font-extrabold">Add Approved Student</button>
-            </form>
-
-            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
-              <h3 class="text-base font-extrabold text-[#0a2540]">Bulk Upload &amp; Backup</h3>
-              <input type="file" accept=".xlsx,.xls,.csv" onchange="handleBulkStudentExcel(event)" class="text-sm w-full" />
-              <p class="text-[11px] text-slate-500">Columns: <code>name, class, rollNo, mobile, userId, password</code></p>
-              <button onclick="downloadSampleStudentExcel()" class="px-3.5 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">
-                Download Sample Student Excel
-              </button>
-              <div class="pt-3 border-t border-slate-100 flex flex-wrap gap-2">
-                <button onclick="exportAllDataBackup()" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold">Backup JSON</button>
-                <label class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold cursor-pointer">
-                  Restore JSON
-                  <input type="file" accept=".json" onchange="importAllDataBackup(event)" class="hidden" />
-                </label>
-              </div>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-            <h3 class="text-base font-extrabold text-[#0a2540] mb-3">Registered Students</h3>
-            <div class="overflow-x-auto">
-              <table class="w-full text-sm text-left">
-                <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
-                  <tr>
-                    <th class="px-3 py-2">Name</th>
-                    <th class="px-3 py-2">Class / Roll</th>
-                    <th class="px-3 py-2">User ID / Pass</th>
-                    <th class="px-3 py-2">Status</th>
-                    <th class="px-3 py-2 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="adminStudentsBody" class="divide-y divide-slate-100"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <!-- Admin Tab 3: Results -->
-        <div id="adminResultsTab" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-base font-extrabold text-[#0a2540]">Student Results &amp; Attempts</h3>
-            <button onclick="exportResultsExcel()" class="px-4 py-2 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-extrabold">
-              Export Results Excel
-            </button>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left">
-              <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
-                <tr>
-                  <th class="px-3 py-2">Student</th>
-                  <th class="px-3 py-2">Class / Roll</th>
-                  <th class="px-3 py-2">Exam</th>
-                  <th class="px-3 py-2">Score</th>
-                  <th class="px-3 py-2">%</th>
-                  <th class="px-3 py-2 text-right">Reset Attempt</th>
-                </tr>
-              </thead>
-              <tbody id="adminResultsBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-    </section>
-
+    </div>
   </main>
 
+  <!-- ACTIVE CBT EXAM SCREEN -->
+  <section class="exam-screen hidden" id="examScreen">
+    <div class="exam-topbar">
+      <div>
+        <div style="font-weight:800; font-size:14px; color:var(--navy);" id="activeExamTitle">Exam</div>
+        <div style="font-size:11px; color:var(--muted);" id="activeExamStu"></div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span class="timer-pill" id="examTimer">00:00</span>
+        <button class="btn btn-green btn-sm" onclick="askSubmitExam()">Submit Exam</button>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-meta">
+        <span class="badge badge-blue" id="qCounter">Question 1 of 1</span>
+        <span id="qMarks">1 Mark</span>
+      </div>
+      <div class="q-text" id="qText"></div>
+      <div id="qOptions"></div>
+
+      <div class="exam-actions">
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline btn-sm" onclick="prevQuestion()">← Previous</button>
+          <button class="btn btn-outline btn-sm" onclick="clearOption()">Clear</button>
+        </div>
+        <button class="btn btn-primary btn-sm" id="nextBtn" onclick="nextQuestion()">Save & Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN PANEL -->
+  <main class="container hidden" id="adminView">
+    <!-- Admin Login Card (No demo hint shown) -->
+    <div class="card" id="adminLoginCard" style="max-width:420px; margin:30px auto;">
+      <h2>Admin Login</h2>
+      <div style="margin-bottom:12px;">
+        <label>Admin ID</label>
+        <input type="text" id="adminIdInput" placeholder="Enter Admin ID" />
+      </div>
+      <div style="margin-bottom:14px;">
+        <label>Password</label>
+        <input type="password" id="adminPassInput" placeholder="Enter Password" />
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="adminLogin()">Login</button>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" class="hidden">
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 style="margin-bottom:2px;">Admin Control Panel</h2>
+          <div style="font-size:12px; color:var(--muted);" id="syncStatus">Firebase Sync: Connecting...</div>
+        </div>
+        <button class="btn btn-outline btn-sm" style="color:var(--red);" onclick="logoutAdmin()">Logout</button>
+      </div>
+
+      <!-- CREATE NEW EXAM -->
+      <div class="card">
+        <h2>Create New Exam</h2>
+        <div class="grid grid-3" style="margin-bottom:12px;">
+          <div>
+            <label>Exam Title *</label>
+            <input type="text" id="examTitle" placeholder="e.g. Science Ch 2 Test" />
+          </div>
+          <div>
+            <label>Class *</label>
+            <select id="examClass"></select>
+          </div>
+          <div>
+            <label>Duration (Min) *</label>
+            <input type="number" id="examDuration" value="15" min="1" />
+          </div>
+        </div>
+
+        <div class="grid grid-2" style="margin-bottom:14px;">
+          <div>
+            <label>Start Date & Time (Optional)</label>
+            <input type="datetime-local" id="examStartTime" />
+          </div>
+          <div>
+            <label>End Date & Time (Optional)</label>
+            <input type="datetime-local" id="examEndTime" />
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <div class="tabs" style="margin-bottom:0;">
+            <button class="tab-btn active" id="modeExcelBtn" onclick="setQuestionMode('excel')">Upload Excel / CSV</button>
+            <button class="tab-btn" id="modeManualBtn" onclick="setQuestionMode('manual')">Add Manually</button>
+          </div>
+          <button class="btn btn-outline btn-sm" style="color:var(--gold-dark); border-color:#fde68a;" onclick="downloadSampleExcel()">Download Sample Excel</button>
+        </div>
+
+        <!-- Excel Upload -->
+        <div id="excelModeBox" class="upload-box">
+          <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event)" />
+          <div style="font-size:12px; color:var(--muted); margin-top:6px;">
+            Columns: <b>question, optionA, optionB, optionC, optionD, correctAnswer, marks, difficulty</b>
+          </div>
+        </div>
+
+        <!-- Manual Question Entry -->
+        <div id="manualModeBox" class="upload-box hidden">
+          <div style="margin-bottom:8px;">
+            <label>Question Text *</label>
+            <textarea id="mQText" rows="2" placeholder="Enter question"></textarea>
+          </div>
+          <div class="grid grid-2" style="margin-bottom:8px;">
+            <input type="text" id="mOptA" placeholder="Option A" />
+            <input type="text" id="mOptB" placeholder="Option B" />
+            <input type="text" id="mOptC" placeholder="Option C" />
+            <input type="text" id="mOptD" placeholder="Option D" />
+          </div>
+          <div class="grid grid-3" style="align-items:end;">
+            <div>
+              <label>Correct Answer</label>
+              <select id="mCorrect">
+                <option value="A">A</option><option value="B">B</option>
+                <option value="C">C</option><option value="D">D</option>
+              </select>
+            </div>
+            <div>
+              <label>Marks</label>
+              <input type="number" id="mMarks" value="1" min="1" />
+            </div>
+            <button class="btn btn-primary" onclick="addManualQuestion()">+ Add Question</button>
+          </div>
+        </div>
+
+        <!-- Draft Questions Pool & Random Picker -->
+        <div class="draft-preview" id="draftPoolBox">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <strong style="color:var(--navy); font-size:14px;">Loaded Questions: <span id="draftCount">0</span></strong>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <label style="margin:0; font-size:12px;">Pick Random N (optional):</label>
+              <input type="number" id="randomPickCount" min="1" placeholder="All" style="width:80px; padding:6px 8px;" />
+              <button class="btn btn-outline btn-sm" style="color:var(--red);" onclick="clearDraftQuestions()">Clear Pool</button>
+            </div>
+          </div>
+          <div class="q-preview-list" id="draftPreviewList">
+            <div style="color:var(--muted); font-size:12px;">No questions added yet. Upload an Excel/CSV file or add questions manually.</div>
+          </div>
+        </div>
+
+        <!-- PROMINENT PUBLISH / GENERATE EXAM BUTTON -->
+        <button class="btn btn-green" style="width:100%; padding:13px; font-size:15px;" onclick="publishExam()">
+          Publish / Generate Exam
+        </button>
+      </div>
+
+      <!-- PUBLISHED EXAMS -->
+      <div class="card">
+        <h2>Published Exams</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Title</th><th>Class</th><th>Duration</th><th>Schedule</th><th>Questions</th><th>Action</th></tr>
+            </thead>
+            <tbody id="adminExamsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- STUDENT MANAGEMENT -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <h2 style="margin:0;">Student Management & Approval</h2>
+          <button class="btn btn-gold btn-sm" onclick="openAddStudentModal()">+ Add Student</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Name</th><th>ID</th><th>Class</th><th>Roll</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="adminStudentsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- RESULTS -->
+      <div class="card">
+        <h2>Submitted Results</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Student</th><th>Class</th><th>Exam</th><th>Score</th><th>%</th><th>Status</th><th>Date</th><th>Action</th></tr>
+            </thead>
+            <tbody id="adminResultsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- REGISTRATION SUCCESS MODAL -->
+  <div class="modal-backdrop" id="regSuccessModal">
+    <div class="modal" style="max-width:420px; text-align:center;">
+      <h2 style="color:var(--green); margin-bottom:8px;">Registration Successful!</h2>
+      <p style="font-size:14px; color:#334155; margin-bottom:10px;">
+        Your Student ID is: <strong id="regSuccessId" style="color:var(--navy);"></strong>
+      </p>
+      <p style="font-size:14px; color:var(--muted); margin-bottom:18px;">
+        Please contact your school for approval before logging in.
+      </p>
+      <button class="btn btn-primary" style="width:100%;" onclick="closeModal('regSuccessModal')">OK</button>
+    </div>
+  </div>
+
+  <!-- ADD STUDENT MODAL -->
+  <div class="modal-backdrop" id="addStuModal">
+    <div class="modal" style="max-width:460px;">
+      <h2 style="margin-bottom:12px;">Add New Student</h2>
+      <div class="grid grid-2" style="margin-bottom:10px;">
+        <div><label>Name *</label><input type="text" id="aStuName" /></div>
+        <div><label>Class *</label><select id="aStuClass"></select></div>
+      </div>
+      <div class="grid grid-2" style="margin-bottom:10px;">
+        <div><label>Roll No *</label><input type="text" id="aStuRoll" /></div>
+        <div><label>Student ID *</label><input type="text" id="aStuId" /></div>
+      </div>
+      <div style="margin-bottom:14px;"><label>Password *</label><input type="text" id="aStuPass" value="1234" /></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn btn-outline" onclick="closeModal('addStuModal')">Cancel</button>
+        <button class="btn btn-green" onclick="adminAddStudent()">Save & Approve</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW ANSWERS MODAL -->
+  <div class="modal-backdrop" id="viewAnsModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <h2 style="margin:0;">Result & Answer Review</h2>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-gold btn-sm" onclick="printResultPdf()">Download / Print PDF</button>
+          <button class="btn btn-outline btn-sm" onclick="closeModal('viewAnsModal')">Close</button>
+        </div>
+      </div>
+      <div id="ansModalSummary" style="margin-bottom:14px; font-size:14px; background:#f8fafc; padding:12px; border-radius:10px;"></div>
+      <div id="ansModalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
   <script>
-    /* ==================== CONFIG & STATE ==================== */
-    const KEYS = {
-      STUDENTS: 'bsdlv_exam_students_v1',
-      EXAMS: 'bsdlv_exam_list_v1',
-      RESULTS: 'bsdlv_exam_results_v1',
-      CURRENT_STUDENT: 'bsdlv_exam_cur_student_v1',
-      ADMIN_AUTH: 'bsdlv_exam_admin_auth_v1'
-    };
-
-    const ADMIN_CREDENTIALS = { id: 'admin', pass: 'bsdlv123' };
-
+    // ===== FIREBASE CONFIG =====
     const firebaseConfig = {
       apiKey: "AIzaSyBcXBzkm819Bezx6uX4zW_GATx0Xqqzva4",
       authDomain: "bsdlvic-portal.firebaseapp.com",
       projectId: "bsdlvic-portal",
       storageBucket: "bsdlvic-portal.firebasestorage.app",
       messagingSenderId: "865936318782",
-      appId: "1:865936318782:web:e8bd3783968c97f0eccc6f",
-      measurementId: "G-BXMKFKWRBY"
+      appId: "1:865936318782:web:e8bd3783968c97f0eccc6f"
     };
 
     let db = null;
     try {
-      if (window.firebase && !firebase.apps.length) {
-        firebase.initializeApp(firebaseConfig);
-      }
-      if (window.firebase) {
-        db = firebase.firestore();
-      }
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
     } catch (e) {
-      console.warn('Firebase init skipped:', e.message);
+      console.warn('Firebase init fallback to localStorage:', e.message);
     }
 
+    // ===== STATE =====
+    let state = {
+      students: [],
+      exams: [],
+      results: []
+    };
     let draftQuestions = [];
+    let currentStudent = null;
+    let isAdminLoggedIn = false;
     let activeExam = null;
-    let currentViewedResult = null;
-    let shuffledQuestions = [];
-    let currentQIdx = 0;
-    let responses = {};
-    let markedReview = {};
-    let visitedQ = {};
-    let timerInterval = null;
-    let remainingSeconds = 0;
-    let pendingConfirmCallback = null;
-    let examInProgress = false;
-    let antiCheatTriggered = false;
-    let antiCheatArmTimer = null;
+    let examQuestions = [];
+    let userAnswers = {};
+    let currentQIndex = 0;
+    let examTimerId = null;
+    let secondsLeft = 0;
+    let currentReviewResult = null;
     let scheduleRefreshTimer = null;
 
-    /* ==================== CLASS 1-12 DROPDOWNS ==================== */
-    function populateClassDropdowns() {
-      const ids = ['regClass', 'newExamClass', 'adStClass'];
+    // ===== INIT =====
+    function populateClasses() {
+      const ids = ['regClass', 'examClass', 'aStuClass'];
       ids.forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
-        el.innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="Class ${i + 1}">Class ${i + 1}</option>`).join('');
-        el.value = 'Class 10';
+        el.innerHTML = '';
+        for (let i = 1; i <= 12; i++) {
+          const opt = document.createElement('option');
+          opt.value = 'Class ' + i;
+          opt.textContent = 'Class ' + i;
+          if (i === 10) opt.selected = true;
+          el.appendChild(opt);
+        }
       });
     }
 
-    /* ==================== STORAGE & FIRESTORE SYNC ==================== */
-    function getData(key) {
-      try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; }
-    }
-    function setData(key, val) {
-      localStorage.setItem(key, JSON.stringify(val));
-      syncToFirestore(key, val);
+    function loadLocal() {
+      try {
+        state.students = JSON.parse(localStorage.getItem('bsdlv_students') || '[]');
+        state.exams = JSON.parse(localStorage.getItem('bsdlv_exams') || '[]');
+        state.results = JSON.parse(localStorage.getItem('bsdlv_results') || '[]');
+      } catch (e) {}
     }
 
-    function syncToFirestore(key, val) {
+    function saveLocal() {
+      localStorage.setItem('bsdlv_students', JSON.stringify(state.students));
+      localStorage.setItem('bsdlv_exams', JSON.stringify(state.exams));
+      localStorage.setItem('bsdlv_results', JSON.stringify(state.results));
+    }
+
+    async function syncSave(key) {
+      saveLocal();
       if (!db) return;
-      const docName = key === KEYS.STUDENTS ? 'students' : key === KEYS.EXAMS ? 'exams' : key === KEYS.RESULTS ? 'results' : null;
-      if (!docName) return;
-      db.collection('portal_data').doc(docName).set({ items: val, updatedAt: Date.now() }).catch(() => {});
+      try {
+        await db.collection('portal_data').doc(key).set({ items: state[key], updatedAt: Date.now() });
+      } catch (e) {
+        console.warn('Firestore write skipped:', e.message);
+      }
     }
 
     function startFirestoreSync() {
-      if (!db) return;
-      const map = { students: KEYS.STUDENTS, exams: KEYS.EXAMS, results: KEYS.RESULTS };
-      Object.entries(map).forEach(([docName, key]) => {
-        db.collection('portal_data').doc(docName).onSnapshot(snap => {
-          if (snap.exists && Array.isArray(snap.data().items)) {
-            localStorage.setItem(key, JSON.stringify(snap.data().items));
-            refreshVisibleViews();
+      const statusEl = document.getElementById('syncStatus');
+      if (!db) {
+        if (statusEl) statusEl.textContent = 'Local Mode (Offline)';
+        return;
+      }
+      ['students', 'exams', 'results'].forEach(key => {
+        db.collection('portal_data').doc(key).onSnapshot(doc => {
+          if (doc.exists && Array.isArray(doc.data().items)) {
+            state[key] = doc.data().items;
+            saveLocal();
+            renderAll();
           }
-        }, () => {});
+          if (statusEl) statusEl.textContent = 'Firebase Sync: Live ✓';
+        }, err => {
+          if (statusEl) statusEl.textContent = 'Firebase Sync: Local Backup (Check Rules)';
+        });
       });
     }
 
-    function initSeedData() {
-      if (getData(KEYS.STUDENTS).length === 0) {
-        setData(KEYS.STUDENTS, [
-          { name: 'Rahul Verma', class: 'Class 10', rollNo: '12', mobile: '9876543210', userId: 'student1', password: '1234', approved: true }
-        ]);
-      }
-      if (getData(KEYS.EXAMS).length === 0) {
-        setData(KEYS.EXAMS, [
-          {
-            id: 'ex_demo_1',
-            title: 'Class 10 Science Model Test',
-            class: 'Class 10',
-            duration: 10,
-            active: true,
-            questions: [
-              { question: 'मानव शरीर की सबसे बड़ी ग्रंथि कौन सी है?', optionA: 'थायरॉयड', optionB: 'पीयूष ग्रंथि', optionC: 'यकृत (Liver)', optionD: 'अग्न्याशय', correctAnswer: 'C', marks: 1 },
-              { question: 'प्रकाश की चाल निर्वात में कितनी होती है?', optionA: '3×10^8 m/s', optionB: '3×10^6 m/s', optionC: '1.5×10^8 m/s', optionD: '3×10^5 m/s', correctAnswer: 'A', marks: 1 },
-              { question: 'जल का रासायनिक सूत्र क्या है?', optionA: 'CO2', optionB: 'H2O', optionC: 'NaCl', optionD: 'O2', correctAnswer: 'B', marks: 1 },
-              { question: 'विद्युत धारा का SI मात्रक क्या है?', optionA: 'वोल्ट', optionB: 'ओम', optionC: 'एम्पियर', optionD: 'वाट', correctAnswer: 'C', marks: 1 }
-            ]
-          }
-        ]);
-      }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._tid);
+      t._tid = setTimeout(() => t.classList.remove('show'), 3200);
     }
 
-    function refreshVisibleViews() {
-      if (!document.getElementById('studentDashView').classList.contains('hidden')) renderStudentDashboard();
-      if (!document.getElementById('adminDashView').classList.contains('hidden')) {
-        renderAdminExams();
-        renderAdminStudents();
-        renderAdminResults();
-      }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+
+    function switchView(view) {
+      if (activeExam) return;
+      document.getElementById('studentView').classList.toggle('hidden', view !== 'student');
+      document.getElementById('adminView').classList.toggle('hidden', view !== 'admin');
+      document.getElementById('navStudentBtn').classList.toggle('active', view === 'student');
+      document.getElementById('navAdminBtn').classList.toggle('active', view === 'admin');
     }
 
-    /* ==================== UI HELPERS ==================== */
-    function showToast(msg, type = 'info') {
-      const box = document.getElementById('toastContainer');
-      const div = document.createElement('div');
-      const cls = type === 'error' ? 'bg-red-600' : type === 'success' ? 'bg-green-600' : 'bg-[#0a2540]';
-      div.className = `${cls} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-bold`;
-      div.textContent = msg;
-      box.appendChild(div);
-      setTimeout(() => div.remove(), 3200);
+    // ===== STUDENT AUTH =====
+    function setStuAuthTab(tab) {
+      document.getElementById('stuLoginForm').classList.toggle('hidden', tab !== 'login');
+      document.getElementById('stuRegForm').classList.toggle('hidden', tab !== 'register');
+      document.getElementById('tabStuLogin').classList.toggle('active', tab === 'login');
+      document.getElementById('tabStuReg').classList.toggle('active', tab === 'register');
     }
 
-    function openConfirmModal(title, msg, onOk) {
-      document.getElementById('confirmModalTitle').textContent = title;
-      document.getElementById('confirmModalMsg').textContent = msg;
-      pendingConfirmCallback = onOk;
-      document.getElementById('confirmModal').classList.remove('hidden');
-    }
-    function closeConfirmModal() {
-      document.getElementById('confirmModal').classList.add('hidden');
-      pendingConfirmCallback = null;
-    }
-    document.getElementById('confirmModalOkBtn').onclick = () => {
-      if (pendingConfirmCallback) pendingConfirmCallback();
-      closeConfirmModal();
-    };
+    function registerStudent() {
+      const name = document.getElementById('regName').value.trim();
+      const cls = document.getElementById('regClass').value;
+      const roll = document.getElementById('regRoll').value.trim();
+      const id = document.getElementById('regId').value.trim().toLowerCase();
+      const pass = document.getElementById('regPass').value.trim();
+      if (!name || !roll || !id || !pass) return showToast('Please fill all required fields');
+      if (state.students.some(s => s.id === id)) return showToast('Student ID already exists');
 
-    function openRegSuccessModal(userId) {
-      document.getElementById('regSuccessUserId').textContent = userId;
-      document.getElementById('regSuccessModal').classList.remove('hidden');
-    }
-    function closeRegSuccessModal() {
-      document.getElementById('regSuccessModal').classList.add('hidden');
-      toggleStudentAuthTab('login');
+      state.students.push({ id, name, cls, roll, pass, approved: false, createdAt: Date.now() });
+      syncSave('students');
+      document.getElementById('regSuccessId').textContent = id;
+      openModal('regSuccessModal');
+      ['regName', 'regRoll', 'regId', 'regPass'].forEach(f => document.getElementById(f).value = '');
+      setStuAuthTab('login');
+      renderAll();
     }
 
-    function formatScheduleTime(isoStr) {
-      if (!isoStr) return '';
-      const d = new Date(isoStr);
-      if (isNaN(d.getTime())) return isoStr;
-      return d.toLocaleString('en-IN', {
-        day: '2-digit', month: 'short', year: 'numeric',
-        hour: '2-digit', minute: '2-digit', hour12: true
-      });
+    function studentLogin() {
+      const id = document.getElementById('stuLoginId').value.trim().toLowerCase();
+      const pass = document.getElementById('stuLoginPass').value.trim();
+      const stu = state.students.find(s => s.id === id && s.pass === pass);
+      if (!stu) return showToast('Invalid Student ID or Password');
+      if (!stu.approved) return showToast('Account pending approval. Contact your school.');
+      currentStudent = stu;
+      document.getElementById('studentAuthCard').classList.add('hidden');
+      document.getElementById('studentDashboard').classList.remove('hidden');
+      renderStudentDashboard();
+      if (scheduleRefreshTimer) clearInterval(scheduleRefreshTimer);
+      scheduleRefreshTimer = setInterval(renderStudentDashboard, 30000);
     }
 
-    function getExamScheduleStatus(ex) {
+    function logoutStudent() {
+      removeAntiCheat();
+      currentStudent = null;
+      if (scheduleRefreshTimer) clearInterval(scheduleRefreshTimer);
+      document.getElementById('studentAuthCard').classList.remove('hidden');
+      document.getElementById('studentDashboard').classList.add('hidden');
+    }
+
+    function renderStudentDashboard() {
+      if (!currentStudent) return;
+      document.getElementById('stuWelcome').textContent = 'Welcome, ' + currentStudent.name;
+      document.getElementById('stuMeta').textContent = `${currentStudent.cls} | Roll No: ${currentStudent.roll} | ID: ${currentStudent.id}`;
+
       const now = Date.now();
-      const startMs = ex.startDateTime ? new Date(ex.startDateTime).getTime() : null;
-      const endMs = ex.endDateTime ? new Date(ex.endDateTime).getTime() : null;
+      const exams = state.exams.filter(e => e.cls === currentStudent.cls);
+      const list = document.getElementById('stuExamsList');
+      if (!exams.length) {
+        list.innerHTML = `<div class="card" style="grid-column:1/-1; color:var(--muted);">No exams available for ${currentStudent.cls} yet.</div>`;
+      } else {
+        list.innerHTML = exams.map(e => {
+          const attempted = state.results.find(r => r.examId === e.id && r.studentId === currentStudent.id);
+          const startMs = e.startTime ? new Date(e.startTime).getTime() : null;
+          const endMs = e.endTime ? new Date(e.endTime).getTime() : null;
 
-      if (startMs && !isNaN(startMs) && now < startMs) {
-        return { state: 'scheduled', label: 'Scheduled', startFormatted: formatScheduleTime(ex.startDateTime), endFormatted: formatScheduleTime(ex.endDateTime) };
+          let statusBadge = '<span class="badge badge-green">Live Now</span>';
+          let actionHtml = `<button class="btn btn-primary" style="width:100%;" onclick="startExam('${e.id}')">Start Exam →</button>`;
+
+          if (attempted) {
+            statusBadge = `<span class="badge badge-blue">Attempted</span>`;
+            actionHtml = `<button class="btn btn-outline" style="width:100%; color:var(--green);" disabled>Attempted • Score: ${attempted.score}/${attempted.totalMarks}</button>`;
+          } else if (startMs && now < startMs) {
+            statusBadge = '<span class="badge badge-amber">Scheduled</span>';
+            actionHtml = `<button class="btn btn-outline" style="width:100%;" disabled>Starts on ${formatDateTime(e.startTime)}</button>`;
+          } else if (endMs && now > endMs) {
+            statusBadge = '<span class="badge badge-red">Exam Ended</span>';
+            actionHtml = `<button class="btn btn-outline" style="width:100%;" disabled>Time Over</button>`;
+          }
+
+          const scheduleText = (e.startTime || e.endTime)
+            ? `<div style="font-size:12px; color:var(--muted); margin:6px 0 10px;">
+                 ${e.startTime ? 'From: ' + formatDateTime(e.startTime) : ''}
+                 ${e.endTime ? '<br>To: ' + formatDateTime(e.endTime) : ''}
+               </div>`
+            : `<div style="height:8px;"></div>`;
+
+          return `<div class="card" style="margin-bottom:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span class="badge badge-blue">${e.cls}</span>
+              ${statusBadge}
+            </div>
+            <h3 style="margin-bottom:4px;">${escapeHtml(e.title)}</h3>
+            <div style="font-size:13px; color:var(--muted);">${e.questions.length} Questions • ${e.duration} Minutes</div>
+            ${scheduleText}
+            ${actionHtml}
+          </div>`;
+        }).join('');
       }
-      if (endMs && !isNaN(endMs) && now > endMs) {
-        return { state: 'ended', label: 'Exam Ended', startFormatted: formatScheduleTime(ex.startDateTime), endFormatted: formatScheduleTime(ex.endDateTime) };
+
+      const hist = state.results.filter(r => r.studentId === currentStudent.id).sort((a,b) => b.submittedAt - a.submittedAt);
+      const tbody = document.getElementById('stuHistoryBody');
+      if (!hist.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">No attempts yet.</td></tr>';
+      } else {
+        tbody.innerHTML = hist.map(r => `<tr>
+          <td>${escapeHtml(r.examTitle)}</td>
+          <td><b>${r.score}/${r.totalMarks}</b></td>
+          <td>${r.percentage}%</td>
+          <td>${new Date(r.submittedAt).toLocaleString()}</td>
+          <td><button class="btn btn-outline btn-sm" onclick="viewResultById('${r.id}')">View Answers</button></td>
+        </tr>`).join('');
       }
-      return { state: 'live', label: 'Live Now', startFormatted: formatScheduleTime(ex.startDateTime), endFormatted: formatScheduleTime(ex.endDateTime) };
     }
 
-    function shuffleArray(arr) {
-      const a = [...arr];
+    // ===== CBT EXAM ENGINE & ANTI-CHEAT =====
+    function shuffle(arr) {
+      const a = arr.slice();
       for (let i = a.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [a[i], a[j]] = [a[j], a[i]];
@@ -706,846 +849,439 @@
       return a;
     }
 
-    function switchMainMode(mode) {
-      const stSec = document.getElementById('studentSection');
-      const adSec = document.getElementById('adminSection');
-      const stBtn = document.getElementById('navStudentBtn');
-      const adBtn = document.getElementById('navAdminBtn');
-      if (mode === 'admin') {
-        stSec.classList.add('hidden');
-        adSec.classList.remove('hidden');
-        adBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-amber-500 text-[#0a2540] shadow';
-        stBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-slate-800 hover:bg-slate-700 text-white';
-        updateAdminViews();
-      } else {
-        adSec.classList.add('hidden');
-        stSec.classList.remove('hidden');
-        stBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-amber-500 text-[#0a2540] shadow';
-        adBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-slate-800 hover:bg-slate-700 text-white';
-        updatePortalViews();
+    function onVisibilityChange() {
+      if (document.hidden && activeExam) {
+        finalizeExam(true, 'Auto-Submitted (Tab Switch / Background)');
       }
     }
-
-    /* ==================== STUDENT PORTAL ==================== */
-    function getCurrentStudent() {
-      try { return JSON.parse(localStorage.getItem(KEYS.CURRENT_STUDENT) || 'null'); } catch { return null; }
-    }
-
-    function toggleStudentAuthTab(tab) {
-      const isLogin = tab === 'login';
-      document.getElementById('studentLoginForm').classList.toggle('hidden', !isLogin);
-      document.getElementById('studentRegisterForm').classList.toggle('hidden', isLogin);
-      document.getElementById('tabStudentLogin').className = isLogin
-        ? 'py-3 text-sm font-extrabold text-[#0b69b8] border-b-2 border-[#0b69b8] bg-white'
-        : 'py-3 text-sm font-bold text-slate-500';
-      document.getElementById('tabStudentRegister').className = !isLogin
-        ? 'py-3 text-sm font-extrabold text-[#0b69b8] border-b-2 border-[#0b69b8] bg-white'
-        : 'py-3 text-sm font-bold text-slate-500';
-    }
-
-    function handleStudentLogin(e) {
-      e.preventDefault();
-      const uid = document.getElementById('loginUserId').value.trim();
-      const pwd = document.getElementById('loginPassword').value.trim();
-      const st = getData(KEYS.STUDENTS).find(s => s.userId === uid && s.password === pwd);
-      if (!st) return showToast('Invalid User ID or Password', 'error');
-      if (st.approved === false) return showToast('Account Pending Admin Approval', 'error');
-      localStorage.setItem(KEYS.CURRENT_STUDENT, JSON.stringify(st));
-      updatePortalViews();
-    }
-
-    function handleStudentRegister(e) {
-      e.preventDefault();
-      const uid = document.getElementById('regUserId').value.trim();
-      const students = getData(KEYS.STUDENTS);
-      if (students.some(s => s.userId === uid)) return showToast('User ID already exists', 'error');
-      students.push({
-        name: document.getElementById('regName').value.trim(),
-        class: document.getElementById('regClass').value,
-        rollNo: document.getElementById('regRoll').value.trim(),
-        mobile: document.getElementById('regMobile').value.trim(),
-        userId: uid,
-        password: document.getElementById('regPassword').value.trim(),
-        approved: false
-      });
-      setData(KEYS.STUDENTS, students);
-      e.target.reset();
-      openRegSuccessModal(uid);
-    }
-
-    function logoutStudent() {
-      clearInterval(timerInterval);
-      document.getElementById('topNavbar').classList.remove('hidden');
-      if (document.fullscreenElement && document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
-      }
-      localStorage.removeItem(KEYS.CURRENT_STUDENT);
-      updatePortalViews();
-    }
-
-    function updatePortalViews() {
-      const st = getCurrentStudent();
-      document.getElementById('topNavbar').classList.remove('hidden');
-      const authV = document.getElementById('studentAuthView');
-      const dashV = document.getElementById('studentDashView');
-      const examV = document.getElementById('studentExamView');
-      const resV = document.getElementById('studentResultView');
-
-      examV.classList.add('hidden');
-      resV.classList.add('hidden');
-
-      if (!st) {
-        authV.classList.remove('hidden');
-        dashV.classList.add('hidden');
-      } else {
-        authV.classList.add('hidden');
-        dashV.classList.remove('hidden');
-        renderStudentDashboard();
+    function onWindowBlur() {
+      if (activeExam) {
+        finalizeExam(true, 'Auto-Submitted (App Switch / Minimize)');
       }
     }
-
-    function renderStudentDashboard() {
-      const st = getCurrentStudent();
-      if (!st) return;
-      document.getElementById('stDashName').textContent = st.name;
-      document.getElementById('stDashMeta').textContent = `${st.class} | Roll No: ${st.rollNo} | ID: ${st.userId}`;
-
-      const exams = getData(KEYS.EXAMS).filter(ex => ex.class === st.class && ex.active !== false);
-      const results = getData(KEYS.RESULTS).filter(r => r.userId === st.userId);
-
-      const listEl = document.getElementById('studentExamsList');
-      if (exams.length === 0) {
-        listEl.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-6 text-center text-sm text-slate-500 border border-slate-200">No exams available for ${st.class} right now.</div>`;
-      } else {
-        listEl.innerHTML = exams.map(ex => {
-          const attempted = results.find(r => r.examId === ex.id);
-          const sch = getExamScheduleStatus(ex);
-          let badgeHtml = `<span class="px-2.5 py-1 rounded-full bg-green-50 text-green-700 text-xs font-extrabold">● Live Now</span>`;
-          if (sch.state === 'scheduled') {
-            badgeHtml = `<span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 text-xs font-extrabold">🕒 Scheduled</span>`;
-          } else if (sch.state === 'ended') {
-            badgeHtml = `<span class="px-2.5 py-1 rounded-full bg-red-50 text-red-700 text-xs font-extrabold">Exam Ended</span>`;
-          }
-
-          let actionHtml = '';
-          if (attempted) {
-            actionHtml = `<div class="w-full py-2.5 rounded-xl bg-green-50 border border-green-200 text-green-800 text-xs font-extrabold text-center">Attempted • Score: ${attempted.score}/${attempted.totalMarks}</div>`;
-          } else if (sch.state === 'scheduled') {
-            actionHtml = `<button disabled class="w-full py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 text-xs font-extrabold cursor-not-allowed">Starts on ${sch.startFormatted}</button>`;
-          } else if (sch.state === 'ended') {
-            actionHtml = `<button disabled class="w-full py-2.5 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-extrabold cursor-not-allowed">Exam Ended</button>`;
-          } else {
-            actionHtml = `<button onclick="startExam('${ex.id}')" class="w-full py-2.5 rounded-xl btn-primary text-sm font-extrabold shadow">Start Exam →</button>`;
-          }
-
-          const scheduleText = (sch.startFormatted || sch.endFormatted)
-            ? `<div class="mt-2 p-2 rounded-lg bg-slate-50 border border-slate-100 text-[11px] text-slate-600 space-y-0.5">
-                 ${sch.startFormatted ? `<div><strong>Start:</strong> ${sch.startFormatted}</div>` : ''}
-                 ${sch.endFormatted ? `<div><strong>End:</strong> ${sch.endFormatted}</div>` : ''}
-               </div>`
-            : '';
-
-          return `
-            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between gap-4">
-              <div>
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="px-2.5 py-1 rounded-full bg-blue-50 text-[#0b69b8] text-xs font-extrabold">${ex.class}</span>
-                  ${badgeHtml}
-                </div>
-                <h4 class="text-base font-extrabold text-[#0a2540] mt-2">${ex.title}</h4>
-                <p class="text-xs text-slate-500 mt-1">${ex.questions.length} Questions • ${ex.duration} Minutes</p>
-                ${scheduleText}
-              </div>
-              ${actionHtml}
-            </div>`;
-        }).join('');
-      }
-
-      const histBody = document.getElementById('studentHistoryBody');
-      if (results.length === 0) {
-        histBody.innerHTML = `<tr><td colspan="5" class="px-3 py-4 text-center text-xs text-slate-500">No attempts yet.</td></tr>`;
-      } else {
-        histBody.innerHTML = results.map(r => `
-          <tr>
-            <td class="px-3 py-2 font-bold text-[#0a2540]">${r.examTitle}</td>
-            <td class="px-3 py-2 font-bold">${r.score}/${r.totalMarks}</td>
-            <td class="px-3 py-2">${r.percentage}%</td>
-            <td class="px-3 py-2 text-xs text-slate-500">${r.date}</td>
-            <td class="px-3 py-2 text-right">
-              <button onclick="viewResultById('${r.id}')" class="text-xs font-extrabold text-[#0b69b8] underline">View Answers</button>
-            </td>
-          </tr>`).join('');
-      }
+    function attachAntiCheat() {
+      document.addEventListener('visibilitychange', onVisibilityChange);
+      window.addEventListener('blur', onWindowBlur);
+    }
+    function removeAntiCheat() {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('blur', onWindowBlur);
     }
 
-    /* ==================== CBT EXAM ENGINE ==================== */
     function startExam(examId) {
-      const ex = getData(KEYS.EXAMS).find(e => e.id === examId);
-      if (!ex) return showToast('Exam not found', 'error');
-
-      const sch = getExamScheduleStatus(ex);
-      if (sch.state === 'scheduled') {
-        return showToast(`This exam starts on ${sch.startFormatted}`, 'error');
-      }
-      if (sch.state === 'ended') {
-        return showToast('This exam has ended.', 'error');
-      }
-
-      activeExam = ex;
-      shuffledQuestions = shuffleArray(ex.questions).map(q => {
-        const opts = shuffleArray([
+      const exam = state.exams.find(e => e.id === examId);
+      if (!exam || !currentStudent) return;
+      activeExam = exam;
+      examQuestions = shuffle(exam.questions).map(q => {
+        const opts = shuffle([
           { orig: 'A', text: q.optionA },
           { orig: 'B', text: q.optionB },
           { orig: 'C', text: q.optionC },
           { orig: 'D', text: q.optionD }
-        ]).map((o, idx) => ({
-          label: ['A', 'B', 'C', 'D'][idx],
-          text: o.text,
-          isCorrect: o.orig === q.correctAnswer
-        }));
-        const correctObj = opts.find(o => o.isCorrect);
-        return {
-          question: q.question,
-          marks: Number(q.marks) || 1,
-          options: opts,
-          correctAns: correctObj ? correctObj.label : 'A'
-        };
+        ]);
+        return { ...q, shuffledOpts: opts };
       });
+      userAnswers = {};
+      currentQIndex = 0;
+      secondsLeft = exam.duration * 60;
 
-      currentQIdx = 0;
-      responses = {};
-      markedReview = {};
-      visitedQ = { 0: true };
-      remainingSeconds = (Number(ex.duration) || 10) * 60;
-      examInProgress = true;
-      antiCheatTriggered = false;
-
-      document.getElementById('studentDashView').classList.add('hidden');
-      document.getElementById('studentResultView').classList.add('hidden');
-      document.getElementById('studentExamView').classList.remove('hidden');
       document.getElementById('topNavbar').classList.add('hidden');
-      document.getElementById('activeExamTitle').textContent = ex.title;
+      document.getElementById('studentView').classList.add('hidden');
+      document.getElementById('examScreen').classList.remove('hidden');
+      document.getElementById('activeExamTitle').textContent = exam.title;
+      document.getElementById('activeExamStu').textContent = `${currentStudent.name} (${currentStudent.cls})`;
 
       if (document.documentElement.requestFullscreen) {
         document.documentElement.requestFullscreen().catch(() => {});
       }
 
       renderCurrentQuestion();
-      renderPalette();
       updateTimerDisplay();
-      clearInterval(timerInterval);
-      timerInterval = setInterval(() => {
-        remainingSeconds--;
+      examTimerId = setInterval(() => {
+        secondsLeft--;
         updateTimerDisplay();
-        if (remainingSeconds <= 0) finalizeExam(true, 'Time Up');
+        if (secondsLeft <= 0) finalizeExam(true, 'Auto-Submitted (Time Up)');
       }, 1000);
 
-      clearTimeout(antiCheatArmTimer);
-      antiCheatArmTimer = setTimeout(() => {
-        window.addEventListener('blur', handleAntiCheatEvent);
-        document.addEventListener('visibilitychange', handleVisibilityEvent);
-      }, 1500);
-    }
-
-    function handleVisibilityEvent() {
-      if (document.hidden) handleAntiCheatEvent();
-    }
-
-    function handleAntiCheatEvent() {
-      if (!examInProgress || antiCheatTriggered) return;
-      antiCheatTriggered = true;
-      finalizeExam(true, 'Tab Switch / App Leave');
-    }
-
-    function stopAntiCheatListeners() {
-      clearTimeout(antiCheatArmTimer);
-      window.removeEventListener('blur', handleAntiCheatEvent);
-      document.removeEventListener('visibilitychange', handleVisibilityEvent);
+      setTimeout(attachAntiCheat, 800);
     }
 
     function updateTimerDisplay() {
-      const m = Math.floor(Math.max(0, remainingSeconds) / 60);
-      const s = Math.max(0, remainingSeconds) % 60;
-      document.getElementById('examTimerText').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      const m = Math.floor(Math.max(0, secondsLeft) / 60);
+      const s = Math.max(0, secondsLeft) % 60;
+      document.getElementById('examTimer').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
     }
 
     function renderCurrentQuestion() {
-      const q = shuffledQuestions[currentQIdx];
-      if (!q) return;
-      visitedQ[currentQIdx] = true;
-      document.getElementById('qNumberBadge').textContent = `Question ${currentQIdx + 1} of ${shuffledQuestions.length}`;
-      document.getElementById('qMarksBadge').textContent = `${q.marks} Mark${q.marks > 1 ? 's' : ''}`;
+      const q = examQuestions[currentQIndex];
+      document.getElementById('qCounter').textContent = `Question ${currentQIndex + 1} of ${examQuestions.length}`;
+      document.getElementById('qMarks').textContent = `${q.marks || 1} Mark`;
       document.getElementById('qText').textContent = q.question;
+      const letters = ['A', 'B', 'C', 'D'];
+      const selected = userAnswers[currentQIndex];
 
-      const selected = responses[currentQIdx];
-      document.getElementById('qOptionsContainer').innerHTML = q.options.map(opt => {
-        const isSel = selected === opt.label;
-        return `
-          <button onclick="selectOption('${opt.label}')" class="w-full text-left p-2.5 sm:p-3.5 rounded-xl border-2 transition flex items-center gap-3 ${isSel ? 'border-[#0b69b8] bg-blue-50' : 'border-slate-200 hover:border-slate-300 bg-white'}">
-            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg font-extrabold text-xs sm:text-sm flex items-center justify-center shrink-0 ${isSel ? 'bg-[#0b69b8] text-white' : 'bg-slate-100 text-slate-700'}">${opt.label}</span>
-            <span class="text-xs sm:text-sm font-semibold text-slate-800">${opt.text}</span>
-          </button>`;
-      }).join('');
+      document.getElementById('qOptions').innerHTML = q.shuffledOpts.map((o, idx) => `
+        <button class="opt-btn ${selected === o.orig ? 'selected' : ''}" onclick="selectOption('${o.orig}')">
+          <span class="opt-letter">${letters[idx]}</span>
+          <span>${escapeHtml(o.text)}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('nextBtn').textContent = (currentQIndex === examQuestions.length - 1) ? 'Submit Exam ✓' : 'Save & Next →';
     }
 
-    function selectOption(lbl) {
-      responses[currentQIdx] = lbl;
-      renderCurrentQuestion();
-      renderPalette();
-    }
-
-    function clearCurrentResponse() {
-      delete responses[currentQIdx];
-      renderCurrentQuestion();
-      renderPalette();
-    }
-
-    function toggleMarkReview() {
-      markedReview[currentQIdx] = !markedReview[currentQIdx];
-      renderPalette();
-    }
-
-    function prevQuestion() {
-      if (currentQIdx > 0) {
-        currentQIdx--;
-        renderCurrentQuestion();
-        renderPalette();
-      }
-    }
-
+    function selectOption(orig) { userAnswers[currentQIndex] = orig; renderCurrentQuestion(); }
+    function clearOption() { delete userAnswers[currentQIndex]; renderCurrentQuestion(); }
+    function prevQuestion() { if (currentQIndex > 0) { currentQIndex--; renderCurrentQuestion(); } }
     function nextQuestion() {
-      if (currentQIdx < shuffledQuestions.length - 1) {
-        currentQIdx++;
-        renderCurrentQuestion();
-        renderPalette();
-      } else {
-        askSubmitExam();
-      }
+      if (currentQIndex < examQuestions.length - 1) { currentQIndex++; renderCurrentQuestion(); }
+      else { askSubmitExam(); }
     }
-
-    function jumpToQuestion(idx) {
-      currentQIdx = idx;
-      renderCurrentQuestion();
-      renderPalette();
-    }
-
-    function renderPalette() {
-      document.getElementById('paletteGrid').innerHTML = shuffledQuestions.map((_, i) => {
-        let cls = 'bg-slate-200 text-slate-700';
-        if (markedReview[i]) cls = 'bg-purple-600 text-white';
-        else if (responses[i]) cls = 'bg-green-600 text-white';
-        else if (visitedQ[i]) cls = 'bg-red-500 text-white';
-        const ring = i === currentQIdx ? 'ring-2 ring-[#0b69b8] ring-offset-1' : '';
-        return `<button onclick="jumpToQuestion(${i})" class="h-8 rounded-lg text-xs font-extrabold ${cls} ${ring}">${i + 1}</button>`;
-      }).join('');
-    }
-
     function askSubmitExam() {
-      const answered = Object.keys(responses).length;
-      openConfirmModal(
-        'Submit Exam?',
-        `You have answered ${answered} out of ${shuffledQuestions.length} questions. Submit now?`,
-        () => finalizeExam(false)
-      );
+      if (confirm('Are you sure you want to submit the exam?')) finalizeExam(false, 'Submitted');
     }
 
-    function finalizeExam(isAuto, autoReason = '') {
-      if (!examInProgress && !activeExam) return;
-      examInProgress = false;
-      stopAntiCheatListeners();
-      clearInterval(timerInterval);
-      document.getElementById('topNavbar').classList.remove('hidden');
-      if (document.fullscreenElement && document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
-      }
+    function finalizeExam(isAuto, reason) {
+      if (!activeExam) return;
+      removeAntiCheat();
+      clearInterval(examTimerId);
 
-      const st = getCurrentStudent();
-      if (!st || !activeExam) return;
-
-      let score = 0, totalMarks = 0, correct = 0, wrong = 0;
-      const review = shuffledQuestions.map((q, i) => {
-        totalMarks += q.marks;
-        const userAns = responses[i] || null;
-        const isCorrect = userAns === q.correctAns;
-        if (userAns) {
-          if (isCorrect) { score += q.marks; correct++; }
-          else { wrong++; }
-        }
+      let score = 0;
+      let totalMarks = 0;
+      const review = examQuestions.map((q, idx) => {
+        const m = Number(q.marks) || 1;
+        totalMarks += m;
+        const chosenOrig = userAnswers[idx] || null;
+        const isCorrect = chosenOrig === q.correctAnswer;
+        if (isCorrect) score += m;
         return {
           question: q.question,
-          options: q.options,
-          userAns,
-          correctAns: q.correctAns,
+          options: { A: q.optionA, B: q.optionB, C: q.optionC, D: q.optionD },
+          correctAnswer: q.correctAnswer,
+          chosenAnswer: chosenOrig,
+          marks: m,
           isCorrect
         };
       });
 
-      const pct = totalMarks > 0 ? Math.round((score / totalMarks) * 100) : 0;
-      const resultObj = {
+      const pct = totalMarks ? Math.round((score / totalMarks) * 100) : 0;
+      const result = {
         id: 'res_' + Date.now(),
         examId: activeExam.id,
-        examTitle: activeExam.title + (isAuto && autoReason ? ` [Auto: ${autoReason}]` : ''),
-        userId: st.userId,
-        studentName: st.name,
-        class: st.class,
-        rollNo: st.rollNo,
+        examTitle: activeExam.title,
+        studentId: currentStudent.id,
+        studentName: currentStudent.name,
+        cls: currentStudent.cls,
         score,
         totalMarks,
         percentage: pct,
-        correct,
-        wrong,
-        date: new Date().toLocaleString(),
+        status: reason || (isAuto ? 'Auto-Submitted' : 'Submitted'),
+        submittedAt: Date.now(),
         review
       };
 
-      const results = getData(KEYS.RESULTS);
-      results.unshift(resultObj);
-      setData(KEYS.RESULTS, results);
-      activeExam = null;
+      state.results.push(result);
+      syncSave('results');
 
-      if (isAuto) showToast(`Exam Auto-Submitted (${autoReason || 'Time Up'})`, 'error');
-      else showToast('Exam submitted successfully!', 'success');
-
-      showResultScreen(resultObj);
-    }
-
-    function viewResultById(resId) {
-      const r = getData(KEYS.RESULTS).find(x => x.id === resId);
-      if (!r) return showToast('Result not found', 'error');
-      showResultScreen(r);
-    }
-
-    function showResultScreen(r) {
-      currentViewedResult = r;
-      document.getElementById('studentDashView').classList.add('hidden');
-      document.getElementById('studentExamView').classList.add('hidden');
-      document.getElementById('studentResultView').classList.remove('hidden');
-      document.getElementById('resExamMeta').textContent = `${r.studentName} (${r.class}, Roll ${r.rollNo}) • ${r.examTitle} • ${r.date}`;
-      document.getElementById('resScore').textContent = `${r.score}/${r.totalMarks}`;
-      document.getElementById('resPercent').textContent = `${r.percentage}%`;
-      document.getElementById('resCorrect').textContent = r.correct;
-      document.getElementById('resWrong').textContent = r.wrong;
-      document.getElementById('resReviewList').innerHTML = (r.review || []).map((q, i) => {
-        const badge = !q.userAns
-          ? '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">Unanswered</span>'
-          : q.isCorrect
-            ? '<span class="px-2 py-0.5 rounded-full bg-green-100 text-green-800 text-[11px] font-bold">Correct ✓</span>'
-            : '<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-800 text-[11px] font-bold">Wrong ✗</span>';
-        const getOptText = lbl => (q.options || []).find(o => o.label === lbl)?.text || '-';
-        return `
-          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60">
-            <div class="flex items-start justify-between gap-2">
-              <p class="text-sm font-bold text-slate-900">${i + 1}. ${q.question}</p>
-              ${badge}
-            </div>
-            <div class="mt-2 text-xs space-y-1">
-              <div><strong>Your Answer:</strong> ${q.userAns ? `${q.userAns}) ${getOptText(q.userAns)}` : 'Not Attempted'}</div>
-              <div class="text-green-700"><strong>Correct Answer:</strong> ${q.correctAns}) ${getOptText(q.correctAns)}</div>
-            </div>
-          </div>`;
-      }).join('');
-    }
-
-    function printResultPdf() {
-      const r = currentViewedResult;
-      if (!r) return window.print();
-      const rowsHtml = (r.review || []).map((q, i) => {
-        const getOptText = lbl => (q.options || []).find(o => o.label === lbl)?.text || '-';
-        const status = !q.userAns ? 'Unanswered' : (q.isCorrect ? 'Correct' : 'Wrong');
-        const color = !q.userAns ? '#475569' : (q.isCorrect ? '#15803d' : '#b91c1c');
-        return `
-          <div style="border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:10px;page-break-inside:avoid;">
-            <div style="display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:13px;">
-              <span>${i + 1}. ${q.question}</span>
-              <span style="color:${color};">${status}</span>
-            </div>
-            <div style="font-size:12px;margin-top:6px;">
-              <div><b>Your Answer:</b> ${q.userAns ? `${q.userAns}) ${getOptText(q.userAns)}` : 'Not Attempted'}</div>
-              <div style="color:#15803d;"><b>Correct Answer:</b> ${q.correctAns}) ${getOptText(q.correctAns)}</div>
-            </div>
-          </div>`;
-      }).join('');
-
-      const win = window.open('', '_blank');
-      if (!win) {
-        showToast('Popup blocked — using browser print', 'info');
-        return window.print();
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
       }
-      win.document.write(`
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <meta charset="UTF-8" />
-          <title>${r.examTitle} - Result</title>
-          <style>
-            body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif; padding: 20px; color: #0f172a; }
-            .header { border-bottom: 2px solid #0a2540; padding-bottom: 10px; margin-bottom: 14px; }
-            .stats { display: flex; gap: 12px; margin-bottom: 16px; }
-            .stat { flex: 1; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; text-align: center; }
-            .stat b { display: block; font-size: 18px; }
-          </style>
-        </head>
-        <body>
-          <div class="header">
-            <h2 style="margin:0;color:#0a2540;">EXAM PORTAL — Result &amp; Answer Key</h2>
-            <div style="font-size:12px;color:#475569;margin-top:4px;">${r.studentName} (${r.class}, Roll ${r.rollNo}) • ${r.examTitle} • ${r.date}</div>
-          </div>
-          <div class="stats">
-            <div class="stat"><span>Score</span><b>${r.score}/${r.totalMarks}</b></div>
-            <div class="stat"><span>Percentage</span><b>${r.percentage}%</b></div>
-            <div class="stat"><span>Correct</span><b style="color:#15803d;">${r.correct}</b></div>
-            <div class="stat"><span>Wrong</span><b style="color:#b91c1c;">${r.wrong}</b></div>
-          </div>
-          ${rowsHtml}
-          <script>
-            window.onload = function() {
-              setTimeout(function() { window.print(); }, 300);
-            };
-          <\/script>
-        </body>
-        </html>
-      `);
-      win.document.close();
+
+      activeExam = null;
+      document.getElementById('examScreen').classList.add('hidden');
+      document.getElementById('topNavbar').classList.remove('hidden');
+      document.getElementById('studentView').classList.remove('hidden');
+      renderStudentDashboard();
+      showToast(isAuto ? reason : `Exam submitted! Score: ${score}/${totalMarks}`);
     }
 
-    /* ==================== ADMIN PANEL ==================== */
-    function handleAdminLogin(e) {
-      e.preventDefault();
-      if (document.getElementById('adminIdInput').value.trim() === ADMIN_CREDENTIALS.id &&
-          document.getElementById('adminPassInput').value.trim() === ADMIN_CREDENTIALS.pass) {
-        localStorage.setItem(KEYS.ADMIN_AUTH, '1');
-        updateAdminViews();
-      } else showToast('Invalid Admin credentials', 'error');
+    // ===== ADMIN AUTH & CONTROLS =====
+    function adminLogin() {
+      const id = document.getElementById('adminIdInput').value.trim();
+      const pass = document.getElementById('adminPassInput').value.trim();
+      if (id === 'admin' && pass === 'bsdlv123') {
+        isAdminLoggedIn = true;
+        document.getElementById('adminLoginCard').classList.add('hidden');
+        document.getElementById('adminDashboard').classList.remove('hidden');
+        renderAdminDashboard();
+      } else {
+        showToast('Invalid Admin credentials');
+      }
     }
-
     function logoutAdmin() {
-      localStorage.removeItem(KEYS.ADMIN_AUTH);
-      updateAdminViews();
-    }
-
-    function updateAdminViews() {
-      const ok = localStorage.getItem(KEYS.ADMIN_AUTH) === '1';
-      document.getElementById('adminLoginView').classList.toggle('hidden', ok);
-      document.getElementById('adminDashView').classList.toggle('hidden', !ok);
-      if (ok) { renderAdminExams(); renderAdminStudents(); renderAdminResults(); }
-    }
-
-    function switchAdminTab(tab) {
-      ['exams', 'students', 'results'].forEach(t => {
-        document.getElementById(`admin${t[0].toUpperCase() + t.slice(1)}Tab`).classList.toggle('hidden', t !== tab);
-        document.getElementById(`adTab${t[0].toUpperCase() + t.slice(1)}`).className =
-          t === tab ? 'px-4 py-2 rounded-xl text-sm font-extrabold btn-primary' : 'px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700';
-      });
+      isAdminLoggedIn = false;
+      document.getElementById('adminLoginCard').classList.remove('hidden');
+      document.getElementById('adminDashboard').classList.add('hidden');
     }
 
     function setQuestionMode(mode) {
-      document.getElementById('qExcelBox').classList.toggle('hidden', mode !== 'excel');
-      document.getElementById('qManualBox').classList.toggle('hidden', mode !== 'manual');
-      document.getElementById('qModeExcelBtn').className = mode === 'excel' ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[#0a2540] text-white' : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
-      document.getElementById('qModeManualBtn').className = mode === 'manual' ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[#0a2540] text-white' : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
+      document.getElementById('excelModeBox').classList.toggle('hidden', mode !== 'excel');
+      document.getElementById('manualModeBox').classList.toggle('hidden', mode !== 'manual');
+      document.getElementById('modeExcelBtn').classList.toggle('active', mode === 'excel');
+      document.getElementById('modeManualBtn').classList.toggle('active', mode === 'manual');
     }
 
-    function downloadSampleQuestionExcel() {
+    function downloadSampleExcel() {
       const ws = XLSX.utils.json_to_sheet([
-        { question: 'भारत की राजधानी क्या है?', optionA: 'मुंबई', optionB: 'नई दिल्ली', optionC: 'कोलकाता', optionD: 'चेन्नई', correctAnswer: 'B', marks: 1 }
+        { question: 'What is the SI unit of force?', optionA: 'Joule', optionB: 'Newton', optionC: 'Watt', optionD: 'Pascal', correctAnswer: 'B', marks: 1, difficulty: 'easy' },
+        { question: 'Which gas is essential for respiration?', optionA: 'Nitrogen', optionB: 'Oxygen', optionC: 'Carbon', optionD: 'Helium', correctAnswer: 'B', marks: 1, difficulty: 'easy' }
       ]);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Questions');
-      XLSX.writeFile(wb, 'sample_questions.xlsx');
+      XLSX.writeFile(wb, 'sample_mcq_template.xlsx');
     }
 
-    function handleQuestionExcel(e) {
-      const file = e.target.files[0];
+    function handleExcelUpload(event) {
+      const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = ev => {
-        const wb = XLSX.read(ev.target.result, { type: 'array' });
-        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-        rows.forEach(r => {
-          if (r.question) {
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const wb = XLSX.read(data, { type: 'array' });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(sheet);
+          let added = 0;
+          rows.forEach(r => {
+            const q = String(r.question || r.Question || '').trim();
+            if (!q) return;
+            const ansRaw = String(r.correctAnswer || r.CorrectAnswer || r.answer || 'A').trim().toUpperCase();
             draftQuestions.push({
-              question: String(r.question),
-              optionA: String(r.optionA || ''),
-              optionB: String(r.optionB || ''),
-              optionC: String(r.optionC || ''),
-              optionD: String(r.optionD || ''),
-              correctAnswer: String(r.correctAnswer || 'A').trim().toUpperCase(),
-              marks: Number(r.marks) || 1,
-              selected: true
+              question: q,
+              optionA: String(r.optionA || r.OptionA || r.A || '').trim(),
+              optionB: String(r.optionB || r.OptionB || r.B || '').trim(),
+              optionC: String(r.optionC || r.OptionC || r.C || '').trim(),
+              optionD: String(r.optionD || r.OptionD || r.D || '').trim(),
+              correctAnswer: ['A','B','C','D'].includes(ansRaw) ? ansRaw : 'A',
+              marks: Number(r.marks || r.Marks || 1) || 1
             });
-          }
-        });
-        renderDraftQuestions();
-        showToast(`${rows.length} questions loaded`, 'success');
+            added++;
+          });
+          renderDraftPool();
+          showToast(`Loaded ${added} questions from Excel!`);
+        } catch (err) {
+          showToast('Error reading Excel file');
+        }
       };
       reader.readAsArrayBuffer(file);
     }
 
     function addManualQuestion() {
       const q = document.getElementById('mQText').value.trim();
-      if (!q) return showToast('Enter question text', 'error');
+      const a = document.getElementById('mOptA').value.trim();
+      const b = document.getElementById('mOptB').value.trim();
+      const c = document.getElementById('mOptC').value.trim();
+      const d = document.getElementById('mOptD').value.trim();
+      if (!q || !a || !b || !c || !d) return showToast('Fill question and all 4 options');
       draftQuestions.push({
         question: q,
-        optionA: document.getElementById('mOptA').value.trim(),
-        optionB: document.getElementById('mOptB').value.trim(),
-        optionC: document.getElementById('mOptC').value.trim(),
-        optionD: document.getElementById('mOptD').value.trim(),
+        optionA: a, optionB: b, optionC: c, optionD: d,
         correctAnswer: document.getElementById('mCorrect').value,
-        marks: Number(document.getElementById('mMarks').value) || 1,
-        selected: true
+        marks: Number(document.getElementById('mMarks').value) || 1
       });
-      ['mQText', 'mOptA', 'mOptB', 'mOptC', 'mOptD'].forEach(id => document.getElementById(id).value = '');
-      renderDraftQuestions();
+      ['mQText','mOptA','mOptB','mOptC','mOptD'].forEach(id => document.getElementById(id).value = '');
+      renderDraftPool();
+      showToast('Question added to pool');
     }
 
-    function renderDraftQuestions() {
-      const sec = document.getElementById('draftQuestionsSection');
-      sec.classList.toggle('hidden', draftQuestions.length === 0);
-      document.getElementById('draftTotalCount').textContent = draftQuestions.length;
-      document.getElementById('draftSelectedCount').textContent = draftQuestions.filter(q => q.selected).length;
-      document.getElementById('draftQuestionsList').innerHTML = draftQuestions.map((q, i) => `
-        <div class="p-2.5 rounded-xl border border-slate-200 bg-white flex items-start gap-2.5">
-          <input type="checkbox" ${q.selected ? 'checked' : ''} onchange="draftQuestions[${i}].selected=this.checked;renderDraftQuestions();" class="mt-1" />
-          <div class="flex-1 text-xs">
-            <div class="font-bold text-slate-900">${i + 1}. ${q.question}</div>
-            <div class="text-slate-500 mt-0.5">Ans: ${q.correctAnswer} | Marks: ${q.marks}</div>
-          </div>
-          <button onclick="draftQuestions.splice(${i},1);renderDraftQuestions();" class="text-red-500 text-xs font-bold">✕</button>
-        </div>`).join('');
+    function clearDraftQuestions() {
+      draftQuestions = [];
+      document.getElementById('excelFileInput').value = '';
+      renderDraftPool();
     }
 
-    function toggleAllDrafts(val) { draftQuestions.forEach(q => q.selected = val); renderDraftQuestions(); }
-    function pickRandomDrafts() {
-      const n = Number(document.getElementById('randomPickInput').value) || 0;
-      if (n <= 0) return;
-      draftQuestions.forEach(q => q.selected = false);
-      shuffleArray(draftQuestions.map((_, i) => i)).slice(0, n).forEach(i => draftQuestions[i].selected = true);
-      renderDraftQuestions();
+    function renderDraftPool() {
+      document.getElementById('draftCount').textContent = draftQuestions.length;
+      const list = document.getElementById('draftPreviewList');
+      if (!draftQuestions.length) {
+        list.innerHTML = '<div style="color:var(--muted); font-size:12px;">No questions added yet. Upload an Excel/CSV file or add questions manually.</div>';
+        return;
+      }
+      list.innerHTML = draftQuestions.map((q, i) => `
+        <div class="q-preview-item">
+          <span><b>${i+1}.</b> ${escapeHtml(q.question)} <span class="badge badge-green">Ans: ${q.correctAnswer}</span></span>
+          <button class="btn btn-outline btn-sm" style="padding:2px 6px; color:var(--red);" onclick="draftQuestions.splice(${i},1); renderDraftPool();">✕</button>
+        </div>
+      `).join('');
     }
 
     function publishExam() {
-      const title = document.getElementById('newExamTitle').value.trim();
-      const startDateTime = document.getElementById('newExamStart').value || '';
-      const endDateTime = document.getElementById('newExamEnd').value || '';
-      const selected = draftQuestions.filter(q => q.selected);
-      if (!title || selected.length === 0) return showToast('Enter title & select at least 1 question', 'error');
-      if (startDateTime && endDateTime && new Date(endDateTime) <= new Date(startDateTime)) {
-        return showToast('End Date & Time must be after Start Date & Time', 'error');
-      }
-      const exams = getData(KEYS.EXAMS);
-      exams.unshift({
-        id: 'ex_' + Date.now(),
-        title,
-        class: document.getElementById('newExamClass').value,
-        duration: Number(document.getElementById('newExamDuration').value) || 15,
-        startDateTime,
-        endDateTime,
-        active: true,
-        questions: selected
-      });
-      setData(KEYS.EXAMS, exams);
-      draftQuestions = [];
-      document.getElementById('newExamTitle').value = '';
-      document.getElementById('newExamStart').value = '';
-      document.getElementById('newExamEnd').value = '';
-      renderDraftQuestions();
-      renderAdminExams();
-      showToast('Exam published!', 'success');
-    }
+      const title = document.getElementById('examTitle').value.trim();
+      const cls = document.getElementById('examClass').value;
+      const duration = Number(document.getElementById('examDuration').value) || 15;
+      const startTime = document.getElementById('examStartTime').value || '';
+      const endTime = document.getElementById('examEndTime').value || '';
+      if (!title) return showToast('Please enter Exam Title');
+      if (!draftQuestions.length) return showToast('Please add or upload at least 1 question');
 
-    function renderAdminExams() {
-      const exams = getData(KEYS.EXAMS);
-      document.getElementById('adminExamsList').innerHTML = exams.map(ex => {
-        const sch = getExamScheduleStatus(ex);
-        const statusCls = sch.state === 'live' ? 'bg-green-100 text-green-800' : sch.state === 'scheduled' ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-700';
-        const windowHtml = (sch.startFormatted || sch.endFormatted)
-          ? `<div class="text-[11px] text-slate-600 mt-1">
-               ${sch.startFormatted ? `<span><strong>Start:</strong> ${sch.startFormatted}</span>` : ''}
-               ${sch.startFormatted && sch.endFormatted ? ' • ' : ''}
-               ${sch.endFormatted ? `<span><strong>End:</strong> ${sch.endFormatted}</span>` : ''}
-             </div>`
-          : `<div class="text-[11px] text-slate-400 mt-0.5">No schedule limit (Always Live)</div>`;
-        return `
-        <div class="p-3.5 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="font-extrabold text-sm text-[#0a2540]">${ex.title}</span>
-              <span class="text-xs font-semibold text-slate-500">(${ex.class})</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${statusCls}">${sch.label}</span>
-            </div>
-            <div class="text-xs text-slate-500">${ex.questions.length} Qs • ${ex.duration} min</div>
-            ${windowHtml}
-          </div>
-          <div class="flex gap-2">
-            <button onclick="deleteExam('${ex.id}')" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-700 text-xs font-bold">Delete</button>
-          </div>
-        </div>`;
-      }).join('');
+      let finalQs = draftQuestions.slice();
+      const pickN = Number(document.getElementById('randomPickCount').value);
+      if (pickN > 0 && pickN < finalQs.length) {
+        finalQs = shuffle(finalQs).slice(0, pickN);
+      }
+
+      state.exams.push({
+        id: 'exam_' + Date.now(),
+        title, cls, duration, startTime, endTime,
+        questions: finalQs,
+        createdAt: Date.now()
+      });
+      syncSave('exams');
+      draftQuestions = [];
+      document.getElementById('examTitle').value = '';
+      document.getElementById('randomPickCount').value = '';
+      document.getElementById('excelFileInput').value = '';
+      renderDraftPool();
+      renderAll();
+      showToast(`Exam "${title}" published with ${finalQs.length} questions!`);
     }
 
     function deleteExam(id) {
-      openConfirmModal('Delete Exam?', 'Remove this exam permanently?', () => {
-        setData(KEYS.EXAMS, getData(KEYS.EXAMS).filter(e => e.id !== id));
-        renderAdminExams();
-      });
+      if (!confirm('Delete this exam?')) return;
+      state.exams = state.exams.filter(e => e.id !== id);
+      syncSave('exams');
+      renderAll();
     }
 
-    function handleAdminAddStudent(e) {
-      e.preventDefault();
-      const uid = document.getElementById('adStUserId').value.trim();
-      const students = getData(KEYS.STUDENTS);
-      if (students.some(s => s.userId === uid)) return showToast('User ID already exists', 'error');
-      students.push({
-        name: document.getElementById('adStName').value.trim(),
-        class: document.getElementById('adStClass').value,
-        rollNo: document.getElementById('adStRoll').value.trim(),
-        mobile: document.getElementById('adStMobile').value.trim(),
-        userId: uid,
-        password: document.getElementById('adStPass').value.trim(),
-        approved: true
-      });
-      setData(KEYS.STUDENTS, students);
-      e.target.reset();
-      renderAdminStudents();
-      showToast('Student added!', 'success');
+    function openAddStudentModal() { openModal('addStuModal'); }
+    function adminAddStudent() {
+      const name = document.getElementById('aStuName').value.trim();
+      const cls = document.getElementById('aStuClass').value;
+      const roll = document.getElementById('aStuRoll').value.trim();
+      const id = document.getElementById('aStuId').value.trim().toLowerCase();
+      const pass = document.getElementById('aStuPass').value.trim();
+      if (!name || !roll || !id || !pass) return showToast('Fill all fields');
+      if (state.students.some(s => s.id === id)) return showToast('Student ID exists');
+      state.students.push({ id, name, cls, roll, pass, approved: true, createdAt: Date.now() });
+      syncSave('students');
+      closeModal('addStuModal');
+      ['aStuName','aStuRoll','aStuId'].forEach(f => document.getElementById(f).value = '');
+      renderAll();
+      showToast('Student added & approved');
     }
 
-    function downloadSampleStudentExcel() {
-      const ws = XLSX.utils.json_to_sheet([
-        { name: 'Amit Kumar', class: 'Class 10', rollNo: '15', mobile: '9999999999', userId: 'amit10', password: '1234' }
-      ]);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Students');
-      XLSX.writeFile(wb, 'sample_students.xlsx');
+    function toggleApprove(id) {
+      const s = state.students.find(x => x.id === id);
+      if (s) { s.approved = !s.approved; syncSave('students'); renderAll(); }
+    }
+    function deleteStudent(id) {
+      if (!confirm('Delete this student?')) return;
+      state.students = state.students.filter(s => s.id !== id);
+      syncSave('students');
+      renderAll();
+    }
+    function resetStudentAttempt(id) {
+      if (!confirm('Reset all exam attempts for this student?')) return;
+      state.results = state.results.filter(r => r.studentId !== id);
+      syncSave('results');
+      renderAll();
+      showToast('Attempts reset successfully');
     }
 
-    function handleBulkStudentExcel(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const wb = XLSX.read(ev.target.result, { type: 'array' });
-        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-        const students = getData(KEYS.STUDENTS);
-        rows.forEach(r => {
-          if (r.userId && !students.some(s => s.userId === String(r.userId))) {
-            students.push({
-              name: String(r.name || ''),
-              class: String(r.class || 'Class 10'),
-              rollNo: String(r.rollNo || ''),
-              mobile: String(r.mobile || ''),
-              userId: String(r.userId),
-              password: String(r.password || '1234'),
-              approved: true
-            });
-          }
-        });
-        setData(KEYS.STUDENTS, students);
-        renderAdminStudents();
-        showToast('Students uploaded!', 'success');
-      };
-      reader.readAsArrayBuffer(file);
+    function renderAdminDashboard() {
+      const eb = document.getElementById('adminExamsBody');
+      eb.innerHTML = state.exams.length ? state.exams.map(e => `<tr>
+        <td><b>${escapeHtml(e.title)}</b></td>
+        <td><span class="badge badge-blue">${e.cls}</span></td>
+        <td>${e.duration} min</td>
+        <td style="font-size:12px;">${e.startTime ? 'From: '+formatDateTime(e.startTime)+'<br>' : ''}${e.endTime ? 'To: '+formatDateTime(e.endTime) : (!e.startTime ? 'Always Live' : '')}</td>
+        <td>${e.questions.length}</td>
+        <td><button class="btn btn-red btn-sm" onclick="deleteExam('${e.id}')">Delete</button></td>
+      </tr>`).join('') : '<tr><td colspan="6" style="color:var(--muted);">No exams published yet.</td></tr>';
+
+      const sb = document.getElementById('adminStudentsBody');
+      sb.innerHTML = state.students.length ? state.students.map(s => `<tr>
+        <td><b>${escapeHtml(s.name)}</b></td>
+        <td>${escapeHtml(s.id)}</td>
+        <td>${s.cls}</td>
+        <td>${escapeHtml(s.roll)}</td>
+        <td>${s.approved ? '<span class="badge badge-green">Approved</span>' : '<span class="badge badge-amber">Pending</span>'}</td>
+        <td style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="toggleApprove('${s.id}')">${s.approved ? 'Unapprove' : 'Approve'}</button>
+          <button class="btn btn-outline btn-sm" onclick="resetStudentAttempt('${s.id}')">Reset Attempt</button>
+          <button class="btn btn-red btn-sm" onclick="deleteStudent('${s.id}')">Delete</button>
+        </td>
+      </tr>`).join('') : '<tr><td colspan="6" style="color:var(--muted);">No students registered yet.</td></tr>';
+
+      const rb = document.getElementById('adminResultsBody');
+      const sortedRes = state.results.slice().sort((a,b) => b.submittedAt - a.submittedAt);
+      rb.innerHTML = sortedRes.length ? sortedRes.map(r => `<tr>
+        <td><b>${escapeHtml(r.studentName)}</b></td>
+        <td>${r.cls}</td>
+        <td>${escapeHtml(r.examTitle)}</td>
+        <td><b>${r.score}/${r.totalMarks}</b></td>
+        <td>${r.percentage}%</td>
+        <td><span class="badge ${r.status.includes('Auto') ? 'badge-red' : 'badge-green'}">${escapeHtml(r.status)}</span></td>
+        <td style="font-size:12px;">${new Date(r.submittedAt).toLocaleString()}</td>
+        <td><button class="btn btn-outline btn-sm" onclick="viewResultById('${r.id}')">View Answers</button></td>
+      </tr>`).join('') : '<tr><td colspan="8" style="color:var(--muted);">No results submitted yet.</td></tr>';
     }
 
-    function toggleApproveStudent(uid) {
-      const students = getData(KEYS.STUDENTS).map(s => s.userId === uid ? { ...s, approved: s.approved === false ? true : false } : s);
-      setData(KEYS.STUDENTS, students);
-      renderAdminStudents();
+    function viewResultById(id) {
+      const r = state.results.find(x => x.id === id);
+      if (!r) return;
+      currentReviewResult = r;
+      document.getElementById('ansModalSummary').innerHTML = `
+        <b>Student:</b> ${escapeHtml(r.studentName)} (${r.cls}) &nbsp;|&nbsp;
+        <b>Exam:</b> ${escapeHtml(r.examTitle)} &nbsp;|&nbsp;
+        <b>Score:</b> ${r.score}/${r.totalMarks} (${r.percentage}%) &nbsp;|&nbsp;
+        <b>Status:</b> ${escapeHtml(r.status)}
+      `;
+      document.getElementById('ansModalBody').innerHTML = (r.review || []).map((item, idx) => {
+        const cls = !item.chosenAnswer ? 'ans-skip' : (item.isCorrect ? 'ans-correct' : 'ans-wrong');
+        return `<div class="ans-item ${cls}">
+          <div style="font-weight:700; margin-bottom:6px;">Q${idx+1}. ${escapeHtml(item.question)} (${item.marks} mark)</div>
+          <div style="font-size:13px;">
+            Your Answer: <b>${item.chosenAnswer ? item.chosenAnswer + ' (' + escapeHtml(item.options[item.chosenAnswer] || '') + ')' : 'Not Attempted'}</b><br>
+            Correct Answer: <b style="color:var(--green);">${item.correctAnswer} (${escapeHtml(item.options[item.correctAnswer] || '')})</b>
+          </div>
+        </div>`;
+      }).join('');
+      openModal('viewAnsModal');
     }
 
-    function deleteStudent(uid) {
-      setData(KEYS.STUDENTS, getData(KEYS.STUDENTS).filter(s => s.userId !== uid));
-      renderAdminStudents();
+    function printResultPdf() {
+      if (!currentReviewResult) return;
+      const r = currentReviewResult;
+      const rows = (r.review || []).map((item, idx) => `
+        <div style="border:1px solid #ddd; padding:10px; margin-bottom:8px; border-radius:6px;">
+          <div><b>Q${idx+1}. ${escapeHtml(item.question)}</b> (${item.marks} Mark)</div>
+          <div style="font-size:13px; margin-top:4px;">
+            Your Answer: <b>${item.chosenAnswer ? item.chosenAnswer + ' - ' + escapeHtml(item.options[item.chosenAnswer] || '') : 'Skipped'}</b> |
+            Correct Answer: <b style="color:green;">${item.correctAnswer} - ${escapeHtml(item.options[item.correctAnswer] || '')}</b>
+          </div>
+        </div>
+      `).join('');
+      const win = window.open('', '_blank');
+      if (win) {
+        win.document.write(`<html><head><title>Result - ${escapeHtml(r.studentName)}</title></head><body style="font-family:sans-serif; padding:20px;">
+          <h2>EXAM PORTAL — Result Sheet</h2>
+          <p><b>Student:</b> ${escapeHtml(r.studentName)} (${r.cls}) | <b>Exam:</b> ${escapeHtml(r.examTitle)} | <b>Score:</b> ${r.score}/${r.totalMarks} (${r.percentage}%) | <b>Status:</b> ${escapeHtml(r.status)}</p>
+          <hr/>${rows}
+          <script>window.onload=function(){window.print();}<\/script>
+        </body></html>`);
+        win.document.close();
+      } else {
+        window.print();
+      }
     }
 
-    function renderAdminStudents() {
-      document.getElementById('adminStudentsBody').innerHTML = getData(KEYS.STUDENTS).map(s => `
-        <tr>
-          <td class="px-3 py-2 font-bold">${s.name}</td>
-          <td class="px-3 py-2">${s.class} / ${s.rollNo}</td>
-          <td class="px-3 py-2 text-xs font-mono">${s.userId} / ${s.password}</td>
-          <td class="px-3 py-2">
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${s.approved === false ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-800'}">
-              ${s.approved === false ? 'Pending' : 'Approved'}
-            </span>
-          </td>
-          <td class="px-3 py-2 text-right space-x-2">
-            <button onclick="toggleApproveStudent('${s.userId}')" class="text-xs font-bold text-[#0b69b8]">${s.approved === false ? 'Approve' : 'Block'}</button>
-            <button onclick="deleteStudent('${s.userId}')" class="text-xs font-bold text-red-600">Delete</button>
-          </td>
-        </tr>`).join('');
+    function formatDateTime(val) {
+      if (!val) return '';
+      const d = new Date(val);
+      return isNaN(d) ? val : d.toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+    }
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function renderAll() {
+      if (currentStudent) renderStudentDashboard();
+      if (isAdminLoggedIn) renderAdminDashboard();
     }
 
-    function renderAdminResults() {
-      document.getElementById('adminResultsBody').innerHTML = getData(KEYS.RESULTS).map(r => `
-        <tr>
-          <td class="px-3 py-2 font-bold">${r.studentName}</td>
-          <td class="px-3 py-2">${r.class} / ${r.rollNo}</td>
-          <td class="px-3 py-2">${r.examTitle}</td>
-          <td class="px-3 py-2 font-bold">${r.score}/${r.totalMarks}</td>
-          <td class="px-3 py-2">${r.percentage}%</td>
-          <td class="px-3 py-2 text-right">
-            <button onclick="resetAttempt('${r.id}')" class="px-3 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold">Reset Attempt</button>
-          </td>
-        </tr>`).join('');
-    }
-
-    function resetAttempt(resId) {
-      openConfirmModal('Reset Attempt?', 'Allow this student to retake the exam?', () => {
-        setData(KEYS.RESULTS, getData(KEYS.RESULTS).filter(r => r.id !== resId));
-        renderAdminResults();
-        showToast('Attempt reset!', 'success');
-      });
-    }
-
-    function exportResultsExcel() {
-      const data = getData(KEYS.RESULTS).map(r => ({
-        Student: r.studentName, Class: r.class, RollNo: r.rollNo, Exam: r.examTitle, Score: r.score, Total: r.totalMarks, Percent: r.percentage + '%', Date: r.date
-      }));
-      const ws = XLSX.utils.json_to_sheet(data);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Results');
-      XLSX.writeFile(wb, 'exam_results.xlsx');
-    }
-
-    function exportAllDataBackup() {
-      const blob = new Blob([JSON.stringify({
-        students: getData(KEYS.STUDENTS), exams: getData(KEYS.EXAMS), results: getData(KEYS.RESULTS)
-      }, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'exam_portal_backup.json';
-      a.click();
-    }
-
-    function importAllDataBackup(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const d = JSON.parse(ev.target.result);
-        if (d.students) setData(KEYS.STUDENTS, d.students);
-        if (d.exams) setData(KEYS.EXAMS, d.exams);
-        if (d.results) setData(KEYS.RESULTS, d.results);
-        refreshVisibleViews();
-        showToast('Backup restored!', 'success');
-      };
-      reader.readAsText(file);
-    }
-
-    /* ==================== INIT ==================== */
-    window.addEventListener('DOMContentLoaded', () => {
-      populateClassDropdowns();
-      initSeedData();
-      updatePortalViews();
-      startFirestoreSync();
-      clearInterval(scheduleRefreshTimer);
-      scheduleRefreshTimer = setInterval(() => {
-        if (!document.getElementById('studentDashView').classList.contains('hidden')) {
-          renderStudentDashboard();
-        }
-      }, 30000);
-    });
+    populateClasses();
+    loadLocal();
+    startFirestoreSync();
   </script>
 </body>
 </html>
