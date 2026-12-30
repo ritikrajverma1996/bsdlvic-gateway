@@ -246,7 +246,7 @@
               <p id="resExamMeta" class="text-sm text-slate-600 mt-0.5"></p>
             </div>
             <div class="no-print flex flex-wrap gap-2">
-              <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-[#0a2540] text-sm font-extrabold">
+              <button onclick="printResultPdf()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-[#0a2540] text-sm font-extrabold">
                 Download / Print PDF
               </button>
               <button onclick="updatePortalViews()" class="px-4 py-2 rounded-xl btn-primary text-sm font-bold">
@@ -355,4 +355,1073 @@
             </div>
 
             <!-- Excel Mode -->
-            <div id="qExcelBox" class="p-4 rounded-xl bg-slate-50 bor
+            <div id="qExcelBox" class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300">
+              <input id="questionExcelInput" type="file" accept=".xlsx,.xls,.csv" onchange="handleQuestionExcel(event)" class="text-sm w-full" />
+              <p class="text-[11px] text-slate-500 mt-1">Columns: <code>question, optionA, optionB, optionC, optionD, correctAnswer, marks</code></p>
+            </div>
+
+            <!-- Manual Mode -->
+            <div id="qManualBox" class="hidden p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+              <input id="mQText" type="text" placeholder="Enter question text..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input id="mOptA" type="text" placeholder="Option A" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+                <input id="mOptB" type="text" placeholder="Option B" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+                <input id="mOptC" type="text" placeholder="Option C" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+                <input id="mOptD" type="text" placeholder="Option D" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+              </div>
+              <div class="flex flex-wrap items-center gap-3">
+                <select id="mCorrect" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="A">Correct: A</option>
+                  <option value="B">Correct: B</option>
+                  <option value="C">Correct: C</option>
+                  <option value="D">Correct: D</option>
+                </select>
+                <input id="mMarks" type="number" min="1" value="1" class="w-24 px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" placeholder="Marks" />
+                <button onclick="addManualQuestion()" class="px-4 py-2 rounded-xl btn-primary text-xs font-extrabold">
+                  + Add Question
+                </button>
+              </div>
+            </div>
+
+            <!-- Draft Selection & Random Picker -->
+            <div id="draftQuestionsSection" class="hidden space-y-3 pt-2 border-t border-slate-200">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-sm font-extrabold text-[#0a2540]">Draft Questions (<span id="draftSelectedCount">0</span> / <span id="draftTotalCount">0</span> selected)</h3>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button onclick="toggleAllDrafts(true)" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold">Select All</button>
+                  <button onclick="toggleAllDrafts(false)" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold">Clear</button>
+                  <input id="randomPickInput" type="number" min="1" placeholder="N" class="w-16 px-2 py-1 rounded-lg border border-slate-300 text-xs" />
+                  <button onclick="pickRandomDrafts()" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold">Pick Random</button>
+                </div>
+              </div>
+              <div id="draftQuestionsList" class="max-h-64 overflow-y-auto space-y-2 pr-1"></div>
+              <button onclick="publishExam()" class="px-5 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-sm font-extrabold shadow">
+                Publish Exam
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <h3 class="text-base font-extrabold text-[#0a2540] mb-3">Published Exams</h3>
+            <div id="adminExamsList" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- Admin Tab 2: Students -->
+        <div id="adminStudentsTab" class="hidden space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <form onsubmit="handleAdminAddStudent(event)" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+              <h3 class="text-base font-extrabold text-[#0a2540]">Add Single Student</h3>
+              <div class="grid grid-cols-2 gap-2.5">
+                <input id="adStName" type="text" required placeholder="Full Name" class="col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                <select id="adStClass" required class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
+                <input id="adStRoll" type="text" required placeholder="Roll No" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                <input id="adStMobile" type="tel" required placeholder="Mobile" class="col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                <input id="adStUserId" type="text" required placeholder="User ID" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                <input id="adStPass" type="text" required placeholder="Password" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <button type="submit" class="px-4 py-2 rounded-xl btn-primary text-sm font-extrabold">Add Approved Student</button>
+            </form>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+              <h3 class="text-base font-extrabold text-[#0a2540]">Bulk Upload &amp; Backup</h3>
+              <input type="file" accept=".xlsx,.xls,.csv" onchange="handleBulkStudentExcel(event)" class="text-sm w-full" />
+              <p class="text-[11px] text-slate-500">Columns: <code>name, class, rollNo, mobile, userId, password</code></p>
+              <button onclick="downloadSampleStudentExcel()" class="px-3.5 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">
+                Download Sample Student Excel
+              </button>
+              <div class="pt-3 border-t border-slate-100 flex flex-wrap gap-2">
+                <button onclick="exportAllDataBackup()" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold">Backup JSON</button>
+                <label class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold cursor-pointer">
+                  Restore JSON
+                  <input type="file" accept=".json" onchange="importAllDataBackup(event)" class="hidden" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <h3 class="text-base font-extrabold text-[#0a2540] mb-3">Registered Students</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+                  <tr>
+                    <th class="px-3 py-2">Name</th>
+                    <th class="px-3 py-2">Class / Roll</th>
+                    <th class="px-3 py-2">User ID / Pass</th>
+                    <th class="px-3 py-2">Status</th>
+                    <th class="px-3 py-2 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="adminStudentsBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Tab 3: Results -->
+        <div id="adminResultsTab" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-extrabold text-[#0a2540]">Student Results &amp; Attempts</h3>
+            <button onclick="exportResultsExcel()" class="px-4 py-2 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-extrabold">
+              Export Results Excel
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+                <tr>
+                  <th class="px-3 py-2">Student</th>
+                  <th class="px-3 py-2">Class / Roll</th>
+                  <th class="px-3 py-2">Exam</th>
+                  <th class="px-3 py-2">Score</th>
+                  <th class="px-3 py-2">%</th>
+                  <th class="px-3 py-2 text-right">Reset Attempt</th>
+                </tr>
+              </thead>
+              <tbody id="adminResultsBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    /* ==================== CONFIG & STATE ==================== */
+    const KEYS = {
+      STUDENTS: 'bsdlv_exam_students_v1',
+      EXAMS: 'bsdlv_exam_list_v1',
+      RESULTS: 'bsdlv_exam_results_v1',
+      CURRENT_STUDENT: 'bsdlv_exam_cur_student_v1',
+      ADMIN_AUTH: 'bsdlv_exam_admin_auth_v1'
+    };
+
+    const ADMIN_CREDENTIALS = { id: 'admin', pass: 'bsdlv123' };
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBcXBzkm819Bezx6uX4zW_GATx0Xqqzva4",
+      authDomain: "bsdlvic-portal.firebaseapp.com",
+      projectId: "bsdlvic-portal",
+      storageBucket: "bsdlvic-portal.firebasestorage.app",
+      messagingSenderId: "865936318782",
+      appId: "1:865936318782:web:e8bd3783968c97f0eccc6f",
+      measurementId: "G-BXMKFKWRBY"
+    };
+
+    let db = null;
+    try {
+      if (window.firebase && !firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      if (window.firebase) {
+        db = firebase.firestore();
+      }
+    } catch (e) {
+      console.warn('Firebase init skipped:', e.message);
+    }
+
+    let draftQuestions = [];
+    let activeExam = null;
+    let currentViewedResult = null;
+    let shuffledQuestions = [];
+    let currentQIdx = 0;
+    let responses = {};
+    let markedReview = {};
+    let visitedQ = {};
+    let timerInterval = null;
+    let remainingSeconds = 0;
+    let pendingConfirmCallback = null;
+    let examInProgress = false;
+    let antiCheatTriggered = false;
+    let antiCheatArmTimer = null;
+
+    /* ==================== CLASS 1-12 DROPDOWNS ==================== */
+    function populateClassDropdowns() {
+      const ids = ['regClass', 'newExamClass', 'adStClass'];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="Class ${i + 1}">Class ${i + 1}</option>`).join('');
+        el.value = 'Class 10';
+      });
+    }
+
+    /* ==================== STORAGE & FIRESTORE SYNC ==================== */
+    function getData(key) {
+      try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; }
+    }
+    function setData(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+      syncToFirestore(key, val);
+    }
+
+    function syncToFirestore(key, val) {
+      if (!db) return;
+      const docName = key === KEYS.STUDENTS ? 'students' : key === KEYS.EXAMS ? 'exams' : key === KEYS.RESULTS ? 'results' : null;
+      if (!docName) return;
+      db.collection('portal_data').doc(docName).set({ items: val, updatedAt: Date.now() }).catch(() => {});
+    }
+
+    function startFirestoreSync() {
+      if (!db) return;
+      const map = { students: KEYS.STUDENTS, exams: KEYS.EXAMS, results: KEYS.RESULTS };
+      Object.entries(map).forEach(([docName, key]) => {
+        db.collection('portal_data').doc(docName).onSnapshot(snap => {
+          if (snap.exists && Array.isArray(snap.data().items)) {
+            localStorage.setItem(key, JSON.stringify(snap.data().items));
+            refreshVisibleViews();
+          }
+        }, () => {});
+      });
+    }
+
+    function initSeedData() {
+      if (getData(KEYS.STUDENTS).length === 0) {
+        setData(KEYS.STUDENTS, [
+          { name: 'Rahul Verma', class: 'Class 10', rollNo: '12', mobile: '9876543210', userId: 'student1', password: '1234', approved: true }
+        ]);
+      }
+      if (getData(KEYS.EXAMS).length === 0) {
+        setData(KEYS.EXAMS, [
+          {
+            id: 'ex_demo_1',
+            title: 'Class 10 Science Model Test',
+            class: 'Class 10',
+            duration: 10,
+            active: true,
+            questions: [
+              { question: 'मानव शरीर की सबसे बड़ी ग्रंथि कौन सी है?', optionA: 'थायरॉयड', optionB: 'पीयूष ग्रंथि', optionC: 'यकृत (Liver)', optionD: 'अग्न्याशय', correctAnswer: 'C', marks: 1 },
+              { question: 'प्रकाश की चाल निर्वात में कितनी होती है?', optionA: '3×10^8 m/s', optionB: '3×10^6 m/s', optionC: '1.5×10^8 m/s', optionD: '3×10^5 m/s', correctAnswer: 'A', marks: 1 },
+              { question: 'जल का रासायनिक सूत्र क्या है?', optionA: 'CO2', optionB: 'H2O', optionC: 'NaCl', optionD: 'O2', correctAnswer: 'B', marks: 1 },
+              { question: 'विद्युत धारा का SI मात्रक क्या है?', optionA: 'वोल्ट', optionB: 'ओम', optionC: 'एम्पियर', optionD: 'वाट', correctAnswer: 'C', marks: 1 }
+            ]
+          }
+        ]);
+      }
+    }
+
+    function refreshVisibleViews() {
+      if (!document.getElementById('studentDashView').classList.contains('hidden')) renderStudentDashboard();
+      if (!document.getElementById('adminDashView').classList.contains('hidden')) {
+        renderAdminExams();
+        renderAdminStudents();
+        renderAdminResults();
+      }
+    }
+
+    /* ==================== UI HELPERS ==================== */
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toastContainer');
+      const div = document.createElement('div');
+      const cls = type === 'error' ? 'bg-red-600' : type === 'success' ? 'bg-green-600' : 'bg-[#0a2540]';
+      div.className = `${cls} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-bold`;
+      div.textContent = msg;
+      box.appendChild(div);
+      setTimeout(() => div.remove(), 3200);
+    }
+
+    function openConfirmModal(title, msg, onOk) {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalMsg').textContent = msg;
+      pendingConfirmCallback = onOk;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      pendingConfirmCallback = null;
+    }
+    document.getElementById('confirmModalOkBtn').onclick = () => {
+      if (pendingConfirmCallback) pendingConfirmCallback();
+      closeConfirmModal();
+    };
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function switchMainMode(mode) {
+      const stSec = document.getElementById('studentSection');
+      const adSec = document.getElementById('adminSection');
+      const stBtn = document.getElementById('navStudentBtn');
+      const adBtn = document.getElementById('navAdminBtn');
+      if (mode === 'admin') {
+        stSec.classList.add('hidden');
+        adSec.classList.remove('hidden');
+        adBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-amber-500 text-[#0a2540] shadow';
+        stBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-slate-800 hover:bg-slate-700 text-white';
+        updateAdminViews();
+      } else {
+        adSec.classList.add('hidden');
+        stSec.classList.remove('hidden');
+        stBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-amber-500 text-[#0a2540] shadow';
+        adBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-slate-800 hover:bg-slate-700 text-white';
+        updatePortalViews();
+      }
+    }
+
+    /* ==================== STUDENT PORTAL ==================== */
+    function getCurrentStudent() {
+      try { return JSON.parse(localStorage.getItem(KEYS.CURRENT_STUDENT) || 'null'); } catch { return null; }
+    }
+
+    function toggleStudentAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('studentLoginForm').classList.toggle('hidden', !isLogin);
+      document.getElementById('studentRegisterForm').classList.toggle('hidden', isLogin);
+      document.getElementById('tabStudentLogin').className = isLogin
+        ? 'py-3 text-sm font-extrabold text-[#0b69b8] border-b-2 border-[#0b69b8] bg-white'
+        : 'py-3 text-sm font-bold text-slate-500';
+      document.getElementById('tabStudentRegister').className = !isLogin
+        ? 'py-3 text-sm font-extrabold text-[#0b69b8] border-b-2 border-[#0b69b8] bg-white'
+        : 'py-3 text-sm font-bold text-slate-500';
+    }
+
+    function handleStudentLogin(e) {
+      e.preventDefault();
+      const uid = document.getElementById('loginUserId').value.trim();
+      const pwd = document.getElementById('loginPassword').value.trim();
+      const st = getData(KEYS.STUDENTS).find(s => s.userId === uid && s.password === pwd);
+      if (!st) return showToast('Invalid User ID or Password', 'error');
+      if (st.approved === false) return showToast('Account Pending Admin Approval', 'error');
+      localStorage.setItem(KEYS.CURRENT_STUDENT, JSON.stringify(st));
+      updatePortalViews();
+    }
+
+    function handleStudentRegister(e) {
+      e.preventDefault();
+      const uid = document.getElementById('regUserId').value.trim();
+      const students = getData(KEYS.STUDENTS);
+      if (students.some(s => s.userId === uid)) return showToast('User ID already exists', 'error');
+      students.push({
+        name: document.getElementById('regName').value.trim(),
+        class: document.getElementById('regClass').value,
+        rollNo: document.getElementById('regRoll').value.trim(),
+        mobile: document.getElementById('regMobile').value.trim(),
+        userId: uid,
+        password: document.getElementById('regPassword').value.trim(),
+        approved: false
+      });
+      setData(KEYS.STUDENTS, students);
+      e.target.reset();
+      showToast('Registered! Wait for Admin Approval.', 'success');
+      toggleStudentAuthTab('login');
+    }
+
+    function logoutStudent() {
+      clearInterval(timerInterval);
+      document.getElementById('topNavbar').classList.remove('hidden');
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      localStorage.removeItem(KEYS.CURRENT_STUDENT);
+      updatePortalViews();
+    }
+
+    function updatePortalViews() {
+      const st = getCurrentStudent();
+      document.getElementById('topNavbar').classList.remove('hidden');
+      const authV = document.getElementById('studentAuthView');
+      const dashV = document.getElementById('studentDashView');
+      const examV = document.getElementById('studentExamView');
+      const resV = document.getElementById('studentResultView');
+
+      examV.classList.add('hidden');
+      resV.classList.add('hidden');
+
+      if (!st) {
+        authV.classList.remove('hidden');
+        dashV.classList.add('hidden');
+      } else {
+        authV.classList.add('hidden');
+        dashV.classList.remove('hidden');
+        renderStudentDashboard();
+      }
+    }
+
+    function renderStudentDashboard() {
+      const st = getCurrentStudent();
+      if (!st) return;
+      document.getElementById('stDashName').textContent = st.name;
+      document.getElementById('stDashMeta').textContent = `${st.class} | Roll No: ${st.rollNo} | ID: ${st.userId}`;
+
+      const exams = getData(KEYS.EXAMS).filter(ex => ex.class === st.class && ex.active !== false);
+      const results = getData(KEYS.RESULTS).filter(r => r.userId === st.userId);
+
+      const listEl = document.getElementById('studentExamsList');
+      if (exams.length === 0) {
+        listEl.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-6 text-center text-sm text-slate-500 border border-slate-200">No exams available for ${st.class} right now.</div>`;
+      } else {
+        listEl.innerHTML = exams.map(ex => {
+          const attempted = results.find(r => r.examId === ex.id);
+          return `
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between gap-4">
+              <div>
+                <span class="px-2.5 py-1 rounded-full bg-blue-50 text-[#0b69b8] text-xs font-extrabold">${ex.class}</span>
+                <h4 class="text-base font-extrabold text-[#0a2540] mt-2">${ex.title}</h4>
+                <p class="text-xs text-slate-500 mt-1">${ex.questions.length} Questions • ${ex.duration} Minutes</p>
+              </div>
+              ${attempted
+                ? `<div class="w-full py-2.5 rounded-xl bg-green-50 border border-green-200 text-green-800 text-xs font-extrabold text-center">Attempted • Score: ${attempted.score}/${attempted.totalMarks}</div>`
+                : `<button onclick="startExam('${ex.id}')" class="w-full py-2.5 rounded-xl btn-primary text-sm font-extrabold shadow">Start Exam →</button>`
+              }
+            </div>`;
+        }).join('');
+      }
+
+      const histBody = document.getElementById('studentHistoryBody');
+      if (results.length === 0) {
+        histBody.innerHTML = `<tr><td colspan="5" class="px-3 py-4 text-center text-xs text-slate-500">No attempts yet.</td></tr>`;
+      } else {
+        histBody.innerHTML = results.map(r => `
+          <tr>
+            <td class="px-3 py-2 font-bold text-[#0a2540]">${r.examTitle}</td>
+            <td class="px-3 py-2 font-bold">${r.score}/${r.totalMarks}</td>
+            <td class="px-3 py-2">${r.percentage}%</td>
+            <td class="px-3 py-2 text-xs text-slate-500">${r.date}</td>
+            <td class="px-3 py-2 text-right">
+              <button onclick="viewResultById('${r.id}')" class="text-xs font-extrabold text-[#0b69b8] underline">View Answers</button>
+            </td>
+          </tr>`).join('');
+      }
+    }
+
+    /* ==================== CBT EXAM ENGINE ==================== */
+    function startExam(examId) {
+      const ex = getData(KEYS.EXAMS).find(e => e.id === examId);
+      if (!ex) return showToast('Exam not found', 'error');
+
+      activeExam = ex;
+      shuffledQuestions = shuffleArray(ex.questions).map(q => {
+        const opts = shuffleArray([
+          { orig: 'A', text: q.optionA },
+          { orig: 'B', text: q.optionB },
+          { orig: 'C', text: q.optionC },
+          { orig: 'D', text: q.optionD }
+        ]).map((o, idx) => ({
+          label: ['A', 'B', 'C', 'D'][idx],
+          text: o.text,
+          isCorrect: o.orig === q.correctAnswer
+        }));
+        const correctObj = opts.find(o => o.isCorrect);
+        return {
+          question: q.question,
+          marks: Number(q.marks) || 1,
+          options: opts,
+          correctAns: correctObj ? correctObj.label : 'A'
+        };
+      });
+
+      currentQIdx = 0;
+      responses = {};
+      markedReview = {};
+      visitedQ = { 0: true };
+      remainingSeconds = (Number(ex.duration) || 10) * 60;
+      examInProgress = true;
+      antiCheatTriggered = false;
+
+      document.getElementById('studentDashView').classList.add('hidden');
+      document.getElementById('studentResultView').classList.add('hidden');
+      document.getElementById('studentExamView').classList.remove('hidden');
+      document.getElementById('topNavbar').classList.add('hidden');
+      document.getElementById('activeExamTitle').textContent = ex.title;
+
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+
+      renderCurrentQuestion();
+      renderPalette();
+      updateTimerDisplay();
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        updateTimerDisplay();
+        if (remainingSeconds <= 0) finalizeExam(true, 'Time Up');
+      }, 1000);
+
+      clearTimeout(antiCheatArmTimer);
+      antiCheatArmTimer = setTimeout(() => {
+        window.addEventListener('blur', handleAntiCheatEvent);
+        document.addEventListener('visibilitychange', handleVisibilityEvent);
+      }, 1500);
+    }
+
+    function handleVisibilityEvent() {
+      if (document.hidden) handleAntiCheatEvent();
+    }
+
+    function handleAntiCheatEvent() {
+      if (!examInProgress || antiCheatTriggered) return;
+      antiCheatTriggered = true;
+      finalizeExam(true, 'Tab Switch / App Leave');
+    }
+
+    function stopAntiCheatListeners() {
+      clearTimeout(antiCheatArmTimer);
+      window.removeEventListener('blur', handleAntiCheatEvent);
+      document.removeEventListener('visibilitychange', handleVisibilityEvent);
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.floor(Math.max(0, remainingSeconds) / 60);
+      const s = Math.max(0, remainingSeconds) % 60;
+      document.getElementById('examTimerText').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function renderCurrentQuestion() {
+      const q = shuffledQuestions[currentQIdx];
+      if (!q) return;
+      visitedQ[currentQIdx] = true;
+      document.getElementById('qNumberBadge').textContent = `Question ${currentQIdx + 1} of ${shuffledQuestions.length}`;
+      document.getElementById('qMarksBadge').textContent = `${q.marks} Mark${q.marks > 1 ? 's' : ''}`;
+      document.getElementById('qText').textContent = q.question;
+
+      const selected = responses[currentQIdx];
+      document.getElementById('qOptionsContainer').innerHTML = q.options.map(opt => {
+        const isSel = selected === opt.label;
+        return `
+          <button onclick="selectOption('${opt.label}')" class="w-full text-left p-2.5 sm:p-3.5 rounded-xl border-2 transition flex items-center gap-3 ${isSel ? 'border-[#0b69b8] bg-blue-50' : 'border-slate-200 hover:border-slate-300 bg-white'}">
+            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg font-extrabold text-xs sm:text-sm flex items-center justify-center shrink-0 ${isSel ? 'bg-[#0b69b8] text-white' : 'bg-slate-100 text-slate-700'}">${opt.label}</span>
+            <span class="text-xs sm:text-sm font-semibold text-slate-800">${opt.text}</span>
+          </button>`;
+      }).join('');
+    }
+
+    function selectOption(lbl) {
+      responses[currentQIdx] = lbl;
+      renderCurrentQuestion();
+      renderPalette();
+    }
+
+    function clearCurrentResponse() {
+      delete responses[currentQIdx];
+      renderCurrentQuestion();
+      renderPalette();
+    }
+
+    function toggleMarkReview() {
+      markedReview[currentQIdx] = !markedReview[currentQIdx];
+      renderPalette();
+    }
+
+    function prevQuestion() {
+      if (currentQIdx > 0) {
+        currentQIdx--;
+        renderCurrentQuestion();
+        renderPalette();
+      }
+    }
+
+    function nextQuestion() {
+      if (currentQIdx < shuffledQuestions.length - 1) {
+        currentQIdx++;
+        renderCurrentQuestion();
+        renderPalette();
+      } else {
+        askSubmitExam();
+      }
+    }
+
+    function jumpToQuestion(idx) {
+      currentQIdx = idx;
+      renderCurrentQuestion();
+      renderPalette();
+    }
+
+    function renderPalette() {
+      document.getElementById('paletteGrid').innerHTML = shuffledQuestions.map((_, i) => {
+        let cls = 'bg-slate-200 text-slate-700';
+        if (markedReview[i]) cls = 'bg-purple-600 text-white';
+        else if (responses[i]) cls = 'bg-green-600 text-white';
+        else if (visitedQ[i]) cls = 'bg-red-500 text-white';
+        const ring = i === currentQIdx ? 'ring-2 ring-[#0b69b8] ring-offset-1' : '';
+        return `<button onclick="jumpToQuestion(${i})" class="h-8 rounded-lg text-xs font-extrabold ${cls} ${ring}">${i + 1}</button>`;
+      }).join('');
+    }
+
+    function askSubmitExam() {
+      const answered = Object.keys(responses).length;
+      openConfirmModal(
+        'Submit Exam?',
+        `You have answered ${answered} out of ${shuffledQuestions.length} questions. Submit now?`,
+        () => finalizeExam(false)
+      );
+    }
+
+    function finalizeExam(isAuto, autoReason = '') {
+      if (!examInProgress && !activeExam) return;
+      examInProgress = false;
+      stopAntiCheatListeners();
+      clearInterval(timerInterval);
+      document.getElementById('topNavbar').classList.remove('hidden');
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+
+      const st = getCurrentStudent();
+      if (!st || !activeExam) return;
+
+      let score = 0, totalMarks = 0, correct = 0, wrong = 0;
+      const review = shuffledQuestions.map((q, i) => {
+        totalMarks += q.marks;
+        const userAns = responses[i] || null;
+        const isCorrect = userAns === q.correctAns;
+        if (userAns) {
+          if (isCorrect) { score += q.marks; correct++; }
+          else { wrong++; }
+        }
+        return {
+          question: q.question,
+          options: q.options,
+          userAns,
+          correctAns: q.correctAns,
+          isCorrect
+        };
+      });
+
+      const pct = totalMarks > 0 ? Math.round((score / totalMarks) * 100) : 0;
+      const resultObj = {
+        id: 'res_' + Date.now(),
+        examId: activeExam.id,
+        examTitle: activeExam.title + (isAuto && autoReason ? ` [Auto: ${autoReason}]` : ''),
+        userId: st.userId,
+        studentName: st.name,
+        class: st.class,
+        rollNo: st.rollNo,
+        score,
+        totalMarks,
+        percentage: pct,
+        correct,
+        wrong,
+        date: new Date().toLocaleString(),
+        review
+      };
+
+      const results = getData(KEYS.RESULTS);
+      results.unshift(resultObj);
+      setData(KEYS.RESULTS, results);
+      activeExam = null;
+
+      if (isAuto) showToast(`Exam Auto-Submitted (${autoReason || 'Time Up'})`, 'error');
+      else showToast('Exam submitted successfully!', 'success');
+
+      showResultScreen(resultObj);
+    }
+
+    function viewResultById(resId) {
+      const r = getData(KEYS.RESULTS).find(x => x.id === resId);
+      if (!r) return showToast('Result not found', 'error');
+      showResultScreen(r);
+    }
+
+    function showResultScreen(r) {
+      currentViewedResult = r;
+      document.getElementById('studentDashView').classList.add('hidden');
+      document.getElementById('studentExamView').classList.add('hidden');
+      document.getElementById('studentResultView').classList.remove('hidden');
+      document.getElementById('resExamMeta').textContent = `${r.studentName} (${r.class}, Roll ${r.rollNo}) • ${r.examTitle} • ${r.date}`;
+      document.getElementById('resScore').textContent = `${r.score}/${r.totalMarks}`;
+      document.getElementById('resPercent').textContent = `${r.percentage}%`;
+      document.getElementById('resCorrect').textContent = r.correct;
+      document.getElementById('resWrong').textContent = r.wrong;
+      document.getElementById('resReviewList').innerHTML = (r.review || []).map((q, i) => {
+        const badge = !q.userAns
+          ? '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">Unanswered</span>'
+          : q.isCorrect
+            ? '<span class="px-2 py-0.5 rounded-full bg-green-100 text-green-800 text-[11px] font-bold">Correct ✓</span>'
+            : '<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-800 text-[11px] font-bold">Wrong ✗</span>';
+        const getOptText = lbl => (q.options || []).find(o => o.label === lbl)?.text || '-';
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60">
+            <div class="flex items-start justify-between gap-2">
+              <p class="text-sm font-bold text-slate-900">${i + 1}. ${q.question}</p>
+              ${badge}
+            </div>
+            <div class="mt-2 text-xs space-y-1">
+              <div><strong>Your Answer:</strong> ${q.userAns ? `${q.userAns}) ${getOptText(q.userAns)}` : 'Not Attempted'}</div>
+              <div class="text-green-700"><strong>Correct Answer:</strong> ${q.correctAns}) ${getOptText(q.correctAns)}</div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function printResultPdf() {
+      const r = currentViewedResult;
+      if (!r) return window.print();
+      const rowsHtml = (r.review || []).map((q, i) => {
+        const getOptText = lbl => (q.options || []).find(o => o.label === lbl)?.text || '-';
+        const status = !q.userAns ? 'Unanswered' : (q.isCorrect ? 'Correct' : 'Wrong');
+        const color = !q.userAns ? '#475569' : (q.isCorrect ? '#15803d' : '#b91c1c');
+        return `
+          <div style="border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:10px;page-break-inside:avoid;">
+            <div style="display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:13px;">
+              <span>${i + 1}. ${q.question}</span>
+              <span style="color:${color};">${status}</span>
+            </div>
+            <div style="font-size:12px;margin-top:6px;">
+              <div><b>Your Answer:</b> ${q.userAns ? `${q.userAns}) ${getOptText(q.userAns)}` : 'Not Attempted'}</div>
+              <div style="color:#15803d;"><b>Correct Answer:</b> ${q.correctAns}) ${getOptText(q.correctAns)}</div>
+            </div>
+          </div>`;
+      }).join('');
+
+      const win = window.open('', '_blank');
+      if (!win) {
+        showToast('Popup blocked — using browser print', 'info');
+        return window.print();
+      }
+      win.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="UTF-8" />
+          <title>${r.examTitle} - Result</title>
+          <style>
+            body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif; padding: 20px; color: #0f172a; }
+            .header { border-bottom: 2px solid #0a2540; padding-bottom: 10px; margin-bottom: 14px; }
+            .stats { display: flex; gap: 12px; margin-bottom: 16px; }
+            .stat { flex: 1; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; text-align: center; }
+            .stat b { display: block; font-size: 18px; }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <h2 style="margin:0;color:#0a2540;">EXAM PORTAL — Result &amp; Answer Key</h2>
+            <div style="font-size:12px;color:#475569;margin-top:4px;">${r.studentName} (${r.class}, Roll ${r.rollNo}) • ${r.examTitle} • ${r.date}</div>
+          </div>
+          <div class="stats">
+            <div class="stat"><span>Score</span><b>${r.score}/${r.totalMarks}</b></div>
+            <div class="stat"><span>Percentage</span><b>${r.percentage}%</b></div>
+            <div class="stat"><span>Correct</span><b style="color:#15803d;">${r.correct}</b></div>
+            <div class="stat"><span>Wrong</span><b style="color:#b91c1c;">${r.wrong}</b></div>
+          </div>
+          ${rowsHtml}
+          <script>
+            window.onload = function() {
+              setTimeout(function() { window.print(); }, 300);
+            };
+          <\/script>
+        </body>
+        </html>
+      `);
+      win.document.close();
+    }
+
+    /* ==================== ADMIN PANEL ==================== */
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      if (document.getElementById('adminIdInput').value.trim() === ADMIN_CREDENTIALS.id &&
+          document.getElementById('adminPassInput').value.trim() === ADMIN_CREDENTIALS.pass) {
+        localStorage.setItem(KEYS.ADMIN_AUTH, '1');
+        updateAdminViews();
+      } else showToast('Invalid Admin credentials', 'error');
+    }
+
+    function logoutAdmin() {
+      localStorage.removeItem(KEYS.ADMIN_AUTH);
+      updateAdminViews();
+    }
+
+    function updateAdminViews() {
+      const ok = localStorage.getItem(KEYS.ADMIN_AUTH) === '1';
+      document.getElementById('adminLoginView').classList.toggle('hidden', ok);
+      document.getElementById('adminDashView').classList.toggle('hidden', !ok);
+      if (ok) { renderAdminExams(); renderAdminStudents(); renderAdminResults(); }
+    }
+
+    function switchAdminTab(tab) {
+      ['exams', 'students', 'results'].forEach(t => {
+        document.getElementById(`admin${t[0].toUpperCase() + t.slice(1)}Tab`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`adTab${t[0].toUpperCase() + t.slice(1)}`).className =
+          t === tab ? 'px-4 py-2 rounded-xl text-sm font-extrabold btn-primary' : 'px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700';
+      });
+    }
+
+    function setQuestionMode(mode) {
+      document.getElementById('qExcelBox').classList.toggle('hidden', mode !== 'excel');
+      document.getElementById('qManualBox').classList.toggle('hidden', mode !== 'manual');
+      document.getElementById('qModeExcelBtn').className = mode === 'excel' ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[#0a2540] text-white' : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
+      document.getElementById('qModeManualBtn').className = mode === 'manual' ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[#0a2540] text-white' : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
+    }
+
+    function downloadSampleQuestionExcel() {
+      const ws = XLSX.utils.json_to_sheet([
+        { question: 'भारत की राजधानी क्या है?', optionA: 'मुंबई', optionB: 'नई दिल्ली', optionC: 'कोलकाता', optionD: 'चेन्नई', correctAnswer: 'B', marks: 1 }
+      ]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Questions');
+      XLSX.writeFile(wb, 'sample_questions.xlsx');
+    }
+
+    function handleQuestionExcel(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const wb = XLSX.read(ev.target.result, { type: 'array' });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+        rows.forEach(r => {
+          if (r.question) {
+            draftQuestions.push({
+              question: String(r.question),
+              optionA: String(r.optionA || ''),
+              optionB: String(r.optionB || ''),
+              optionC: String(r.optionC || ''),
+              optionD: String(r.optionD || ''),
+              correctAnswer: String(r.correctAnswer || 'A').trim().toUpperCase(),
+              marks: Number(r.marks) || 1,
+              selected: true
+            });
+          }
+        });
+        renderDraftQuestions();
+        showToast(`${rows.length} questions loaded`, 'success');
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function addManualQuestion() {
+      const q = document.getElementById('mQText').value.trim();
+      if (!q) return showToast('Enter question text', 'error');
+      draftQuestions.push({
+        question: q,
+        optionA: document.getElementById('mOptA').value.trim(),
+        optionB: document.getElementById('mOptB').value.trim(),
+        optionC: document.getElementById('mOptC').value.trim(),
+        optionD: document.getElementById('mOptD').value.trim(),
+        correctAnswer: document.getElementById('mCorrect').value,
+        marks: Number(document.getElementById('mMarks').value) || 1,
+        selected: true
+      });
+      ['mQText', 'mOptA', 'mOptB', 'mOptC', 'mOptD'].forEach(id => document.getElementById(id).value = '');
+      renderDraftQuestions();
+    }
+
+    function renderDraftQuestions() {
+      const sec = document.getElementById('draftQuestionsSection');
+      sec.classList.toggle('hidden', draftQuestions.length === 0);
+      document.getElementById('draftTotalCount').textContent = draftQuestions.length;
+      document.getElementById('draftSelectedCount').textContent = draftQuestions.filter(q => q.selected).length;
+      document.getElementById('draftQuestionsList').innerHTML = draftQuestions.map((q, i) => `
+        <div class="p-2.5 rounded-xl border border-slate-200 bg-white flex items-start gap-2.5">
+          <input type="checkbox" ${q.selected ? 'checked' : ''} onchange="draftQuestions[${i}].selected=this.checked;renderDraftQuestions();" class="mt-1" />
+          <div class="flex-1 text-xs">
+            <div class="font-bold text-slate-900">${i + 1}. ${q.question}</div>
+            <div class="text-slate-500 mt-0.5">Ans: ${q.correctAnswer} | Marks: ${q.marks}</div>
+          </div>
+          <button onclick="draftQuestions.splice(${i},1);renderDraftQuestions();" class="text-red-500 text-xs font-bold">✕</button>
+        </div>`).join('');
+    }
+
+    function toggleAllDrafts(val) { draftQuestions.forEach(q => q.selected = val); renderDraftQuestions(); }
+    function pickRandomDrafts() {
+      const n = Number(document.getElementById('randomPickInput').value) || 0;
+      if (n <= 0) return;
+      draftQuestions.forEach(q => q.selected = false);
+      shuffleArray(draftQuestions.map((_, i) => i)).slice(0, n).forEach(i => draftQuestions[i].selected = true);
+      renderDraftQuestions();
+    }
+
+    function publishExam() {
+      const title = document.getElementById('newExamTitle').value.trim();
+      const selected = draftQuestions.filter(q => q.selected);
+      if (!title || selected.length === 0) return showToast('Enter title & select at least 1 question', 'error');
+      const exams = getData(KEYS.EXAMS);
+      exams.unshift({
+        id: 'ex_' + Date.now(),
+        title,
+        class: document.getElementById('newExamClass').value,
+        duration: Number(document.getElementById('newExamDuration').value) || 15,
+        active: true,
+        questions: selected
+      });
+      setData(KEYS.EXAMS, exams);
+      draftQuestions = [];
+      document.getElementById('newExamTitle').value = '';
+      renderDraftQuestions();
+      renderAdminExams();
+      showToast('Exam published!', 'success');
+    }
+
+    function renderAdminExams() {
+      const exams = getData(KEYS.EXAMS);
+      document.getElementById('adminExamsList').innerHTML = exams.map(ex => `
+        <div class="p-3.5 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-extrabold text-sm text-[#0a2540]">${ex.title} <span class="text-xs font-semibold text-slate-500">(${ex.class})</span></div>
+            <div class="text-xs text-slate-500">${ex.questions.length} Qs • ${ex.duration} min</div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="deleteExam('${ex.id}')" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-700 text-xs font-bold">Delete</button>
+          </div>
+        </div>`).join('');
+    }
+
+    function deleteExam(id) {
+      openConfirmModal('Delete Exam?', 'Remove this exam permanently?', () => {
+        setData(KEYS.EXAMS, getData(KEYS.EXAMS).filter(e => e.id !== id));
+        renderAdminExams();
+      });
+    }
+
+    function handleAdminAddStudent(e) {
+      e.preventDefault();
+      const uid = document.getElementById('adStUserId').value.trim();
+      const students = getData(KEYS.STUDENTS);
+      if (students.some(s => s.userId === uid)) return showToast('User ID already exists', 'error');
+      students.push({
+        name: document.getElementById('adStName').value.trim(),
+        class: document.getElementById('adStClass').value,
+        rollNo: document.getElementById('adStRoll').value.trim(),
+        mobile: document.getElementById('adStMobile').value.trim(),
+        userId: uid,
+        password: document.getElementById('adStPass').value.trim(),
+        approved: true
+      });
+      setData(KEYS.STUDENTS, students);
+      e.target.reset();
+      renderAdminStudents();
+      showToast('Student added!', 'success');
+    }
+
+    function downloadSampleStudentExcel() {
+      const ws = XLSX.utils.json_to_sheet([
+        { name: 'Amit Kumar', class: 'Class 10', rollNo: '15', mobile: '9999999999', userId: 'amit10', password: '1234' }
+      ]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Students');
+      XLSX.writeFile(wb, 'sample_students.xlsx');
+    }
+
+    function handleBulkStudentExcel(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const wb = XLSX.read(ev.target.result, { type: 'array' });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+        const students = getData(KEYS.STUDENTS);
+        rows.forEach(r => {
+          if (r.userId && !students.some(s => s.userId === String(r.userId))) {
+            students.push({
+              name: String(r.name || ''),
+              class: String(r.class || 'Class 10'),
+              rollNo: String(r.rollNo || ''),
+              mobile: String(r.mobile || ''),
+              userId: String(r.userId),
+              password: String(r.password || '1234'),
+              approved: true
+            });
+          }
+        });
+        setData(KEYS.STUDENTS, students);
+        renderAdminStudents();
+        showToast('Students uploaded!', 'success');
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function toggleApproveStudent(uid) {
+      const students = getData(KEYS.STUDENTS).map(s => s.userId === uid ? { ...s, approved: s.approved === false ? true : false } : s);
+      setData(KEYS.STUDENTS, students);
+      renderAdminStudents();
+    }
+
+    function deleteStudent(uid) {
+      setData(KEYS.STUDENTS, getData(KEYS.STUDENTS).filter(s => s.userId !== uid));
+      renderAdminStudents();
+    }
+
+    function renderAdminStudents() {
+      document.getElementById('adminStudentsBody').innerHTML = getData(KEYS.STUDENTS).map(s => `
+        <tr>
+          <td class="px-3 py-2 font-bold">${s.name}</td>
+          <td class="px-3 py-2">${s.class} / ${s.rollNo}</td>
+          <td class="px-3 py-2 text-xs font-mono">${s.userId} / ${s.password}</td>
+          <td class="px-3 py-2">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${s.approved === false ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-800'}">
+              ${s.approved === false ? 'Pending' : 'Approved'}
+            </span>
+          </td>
+          <td class="px-3 py-2 text-right space-x-2">
+            <button onclick="toggleApproveStudent('${s.userId}')" class="text-xs font-bold text-[#0b69b8]">${s.approved === false ? 'Approve' : 'Block'}</button>
+            <button onclick="deleteStudent('${s.userId}')" class="text-xs font-bold text-red-600">Delete</button>
+          </td>
+        </tr>`).join('');
+    }
+
+    function renderAdminResults() {
+      document.getElementById('adminResultsBody').innerHTML = getData(KEYS.RESULTS).map(r => `
+        <tr>
+          <td class="px-3 py-2 font-bold">${r.studentName}</td>
+          <td class="px-3 py-2">${r.class} / ${r.rollNo}</td>
+          <td class="px-3 py-2">${r.examTitle}</td>
+          <td class="px-3 py-2 font-bold">${r.score}/${r.totalMarks}</td>
+          <td class="px-3 py-2">${r.percentage}%</td>
+          <td class="px-3 py-2 text-right">
+            <button onclick="resetAttempt('${r.id}')" class="px-3 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold">Reset Attempt</button>
+          </td>
+        </tr>`).join('');
+    }
+
+    function resetAttempt(resId) {
+      openConfirmModal('Reset Attempt?', 'Allow this student to retake the exam?', () => {
+        setData(KEYS.RESULTS, getData(KEYS.RESULTS).filter(r => r.id !== resId));
+        renderAdminResults();
+        showToast('Attempt reset!', 'success');
+      });
+    }
+
+    function exportResultsExcel() {
+      const data = getData(KEYS.RESULTS).map(r => ({
+        Student: r.studentName, Class: r.class, RollNo: r.rollNo, Exam: r.examTitle, Score: r.score, Total: r.totalMarks, Percent: r.percentage + '%', Date: r.date
+      }));
+      const ws = XLSX.utils.json_to_sheet(data);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Results');
+      XLSX.writeFile(wb, 'exam_results.xlsx');
+    }
+
+    function exportAllDataBackup() {
+      const blob = new Blob([JSON.stringify({
+        students: getData(KEYS.STUDENTS), exams: getData(KEYS.EXAMS), results: getData(KEYS.RESULTS)
+      }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'exam_portal_backup.json';
+      a.click();
+    }
+
+    function importAllDataBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const d = JSON.parse(ev.target.result);
+        if (d.students) setData(KEYS.STUDENTS, d.students);
+        if (d.exams) setData(KEYS.EXAMS, d.exams);
+        if (d.results) setData(KEYS.RESULTS, d.results);
+        refreshVisibleViews();
+        showToast('Backup restored!', 'success');
+      };
+      reader.readAsText(file);
+    }
+
+    /* ==================== INIT ==================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      populateClassDropdowns();
+      initSeedData();
+      updatePortalViews();
+      startFirestoreSync();
+    });
+  </script>
+</body>
+</html>
