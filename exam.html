@@ -326,7 +326,6 @@
     </div>
   </main>
 
-  <!-- EDIT EXAM MODAL -->
   <div class="modal-backdrop" id="editExamModal">
     <div class="modal">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px;">
@@ -413,12 +412,20 @@
     let db = null;
     try { firebase.initializeApp(firebaseConfig); db = firebase.firestore(); } catch (e) {}
 
+    const RESET_KEY = 'bsdlv_reset_ids';
+    let resetResultIds = new Set();
+    try { resetResultIds = new Set(JSON.parse(localStorage.getItem(RESET_KEY) || '[]')); } catch (_) {}
+
     let state = { students: [], exams: [], results: [], liveSessions: [] };
     let draftQuestions = [], currentStudent = null, isAdminLoggedIn = false;
     let activeExam = null, activeSessionId = null, examQuestions = [], userAnswers = {};
     let currentQIndex = 0, examTimerId = null, secondsLeft = 0, currentReviewResult = null, scheduleRefreshTimer = null;
     let trustedClockCache = { now: Date.now(), clockTampered: false, fetchedAt: 0 };
     let editingExamId = null, editingQuestions = [];
+
+    function saveResetIds() {
+      localStorage.setItem(RESET_KEY, JSON.stringify(Array.from(resetResultIds)));
+    }
 
     function populateClasses() {
       ['regClass', 'examClass', 'aStuClass', 'editExamClass'].forEach(id => {
@@ -437,7 +444,7 @@
       try {
         state.students = JSON.parse(localStorage.getItem('bsdlv_students') || '[]');
         state.exams = JSON.parse(localStorage.getItem('bsdlv_exams') || '[]');
-        state.results = JSON.parse(localStorage.getItem('bsdlv_results') || '[]');
+        state.results = (JSON.parse(localStorage.getItem('bsdlv_results') || '[]')).filter(r => !resetResultIds.has(r && r.id));
         state.liveSessions = JSON.parse(localStorage.getItem('bsdlv_live') || '[]');
       } catch (e) {}
     }
@@ -451,10 +458,13 @@
 
     function mergeById(localArr, remoteArr) {
       const map = new Map();
-      (remoteArr || []).forEach((item, i) => map.set(item && item.id ? item.id : 'r_' + i, item));
+      (remoteArr || []).forEach((item, i) => {
+        const key = item && item.id ? item.id : 'r_' + i;
+        if (!resetResultIds.has(key)) map.set(key, item);
+      });
       (localArr || []).forEach((item, i) => {
         const key = item && item.id ? item.id : 'l_' + i;
-        if (!map.has(key)) map.set(key, item);
+        if (!resetResultIds.has(key) && !map.has(key)) map.set(key, item);
       });
       return Array.from(map.values());
     }
@@ -532,6 +542,17 @@
     function startFirestoreSync() {
       const statusEl = document.getElementById('syncStatus');
       if (!db) { if (statusEl) statusEl.textContent = 'Local Mode'; return; }
+
+      db.collection('portal_data').doc('reset_logs').onSnapshot(doc => {
+        if (doc.exists && Array.isArray(doc.data().ids)) {
+          doc.data().ids.forEach(id => { if (id) resetResultIds.add(id); });
+          saveResetIds();
+          state.results = state.results.filter(r => !resetResultIds.has(r && r.id));
+          saveLocal();
+          renderAll();
+        }
+      }, () => {});
+
       const map = { students: 'students', exams: 'exams', results: 'results', liveSessions: 'live_sessions' };
       Object.entries(map).forEach(([stateKey, docKey]) => {
         db.collection('portal_data').doc(docKey).onSnapshot(doc => {
@@ -550,6 +571,11 @@
     async function forceRefreshResults() {
       if (db) {
         try {
+          const rDoc = await db.collection('portal_data').doc('reset_logs').get();
+          if (rDoc.exists && Array.isArray(rDoc.data().ids)) {
+            rDoc.data().ids.forEach(id => { if (id) resetResultIds.add(id); });
+            saveResetIds();
+          }
           const doc = await db.collection('portal_data').doc('results').get();
           if (doc.exists && Array.isArray(doc.data().items)) {
             state.results = mergeById(state.results, doc.data().items);
@@ -648,7 +674,7 @@
       const exams = state.exams.filter(e => e.cls === liveStu.cls);
       const list = document.getElementById('stuExamsList');
       list.innerHTML = exams.length ? exams.map(e => {
-        const attempted = state.results.find(r => r.examId === e.id && String(r.studentId).toLowerCase() === String(liveStu.id).toLowerCase());
+        const attempted = state.results.find(r => !resetResultIds.has(r.id) && r.examId === e.id && String(r.studentId).toLowerCase() === String(liveStu.id).toLowerCase());
         const startMs = e.startTime ? new Date(e.startTime).getTime() : null;
         const endMs = e.endTime ? new Date(e.endTime).getTime() : null;
         let badge = '<span class="badge badge-green">Live Now</span>';
@@ -670,7 +696,7 @@
       }).join('') : `<div class="card" style="grid-column:1/-1; color:var(--muted);">No exams available for ${liveStu.cls} yet.</div>`;
 
       const rankMap = computeExamRanks();
-      const hist = state.results.filter(r => String(r.studentId).toLowerCase() === String(liveStu.id).toLowerCase()).sort((a,b) => (b.submittedAt||0) - (a.submittedAt||0));
+      const hist = state.results.filter(r => !resetResultIds.has(r.id) && String(r.studentId).toLowerCase() === String(liveStu.id).toLowerCase()).sort((a,b) => (b.submittedAt||0) - (a.submittedAt||0));
       document.getElementById('stuHistoryBody').innerHTML = hist.length ? hist.map(r => {
         const rk = rankMap.get(r.id) || { rank: '-', total: '-' };
         return `<tr>
@@ -1017,7 +1043,7 @@
       reader.onload = e => {
         try {
           const data = JSON.parse(e.target.result);
-          state.students = data.students || []; state.exams = data.exams || []; state.results = data.results || [];
+          state.students = data.students || []; state.exams = data.exams || []; state.results = (data.results || []).filter(r => !resetResultIds.has(r && r.id));
           syncSave('students'); syncSave('exams'); syncSave('results');
           renderAdminDashboard(); showToast('Backup restored!');
         } catch (err) { showToast('Invalid JSON'); }
@@ -1045,8 +1071,12 @@
       const removed = state.students[idx];
       state.students.splice(idx, 1);
       if (removed && removed.id) {
-        state.results = state.results.filter(r => String(r.studentId).toLowerCase() !== String(removed.id).toLowerCase());
+        const sid = String(removed.id).toLowerCase();
+        state.results.filter(r => String(r.studentId || '').toLowerCase() === sid).forEach(r => { if (r && r.id) resetResultIds.add(r.id); });
+        saveResetIds();
+        state.results = state.results.filter(r => String(r.studentId || '').toLowerCase() !== sid);
         syncSave('results');
+        if (db) db.collection('portal_data').doc('reset_logs').set({ ids: Array.from(resetResultIds), updatedAt: Date.now() }, { merge: true }).catch(() => {});
       }
       syncSave('students'); renderAdminDashboard(); showToast('Student hard deleted');
     }
@@ -1055,10 +1085,34 @@
       state.students = state.students.filter(s => s && String(s.id || '').trim() && String(s.cls || '').trim() && String(s.name || '').trim());
       syncSave('students'); renderAdminDashboard(); showToast('Blank student records cleaned');
     }
-    function resetStudentAttempt(id) {
-      if (!id || !confirm('Reset attempts for this student?')) return;
-      state.results = state.results.filter(r => String(r.studentId).toLowerCase() !== String(id).toLowerCase());
-      syncSave('results'); renderAdminDashboard(); showToast('Attempts reset');
+    async function resetStudentAttempt(studentId, examId = null) {
+      if (!studentId) return;
+      const msg = examId ? 'Reset this exam attempt for the student?' : 'Reset ALL exam attempts for this student?';
+      if (!confirm(msg)) return;
+      const sid = String(studentId).toLowerCase();
+      const removed = state.results.filter(r => {
+        const matchStu = String(r.studentId || '').toLowerCase() === sid;
+        const matchExam = examId ? r.examId === examId : true;
+        return matchStu && matchExam;
+      });
+      removed.forEach(r => { if (r && r.id) resetResultIds.add(r.id); });
+      saveResetIds();
+      state.results = state.results.filter(r => !removed.includes(r));
+      state.liveSessions = state.liveSessions.filter(s => {
+        const matchStu = String(s.studentId || '').toLowerCase() === sid;
+        const matchExam = examId ? s.examId === examId : true;
+        return !(matchStu && matchExam);
+      });
+      await syncSave('results');
+      await syncSave('liveSessions');
+      if (db) {
+        try {
+          await db.collection('portal_data').doc('reset_logs').set({ ids: Array.from(resetResultIds), updatedAt: Date.now() }, { merge: true });
+        } catch (_) {}
+      }
+      renderAdminDashboard();
+      if (currentStudent && String(currentStudent.id).toLowerCase() === sid) renderStudentDashboard();
+      showToast('Attempt reset! Student can start again after refresh.');
     }
 
     function renderAdminDashboard() {
@@ -1107,7 +1161,7 @@
       }).join('') : '<div style="color:var(--muted); font-size:13px;">No student is currently taking an exam.</div>';
 
       const rankMap = computeExamRanks();
-      const sortedRes = state.results.slice().sort((a,b) => (b.submittedAt||0) - (a.submittedAt||0));
+      const sortedRes = state.results.filter(r => !resetResultIds.has(r.id)).slice().sort((a,b) => (b.submittedAt||0) - (a.submittedAt||0));
       document.getElementById('adminResultsBody').innerHTML = sortedRes.length ? sortedRes.map(r => {
         const rk = rankMap.get(r.id) || { rank: '-', total: '-' };
         return `<tr>
@@ -1118,7 +1172,7 @@
           <td style="font-size:12px;">${new Date(r.submittedAt || Date.now()).toLocaleString()}</td>
           <td style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="btn btn-outline btn-sm" onclick="viewResultById('${r.id}')">View Answers</button>
-            <button class="btn btn-outline btn-sm" style="color:var(--red);" onclick="resetStudentAttempt('${escapeHtml(r.studentId || '')}')">Reset</button>
+            <button class="btn btn-outline btn-sm" style="color:var(--red);" onclick="resetStudentAttempt('${escapeHtml(r.studentId || '')}', '${escapeHtml(r.examId || '')}')">Reset</button>
           </td>
         </tr>`;
       }).join('') : '<tr><td colspan="9" style="color:var(--muted);">No results submitted yet.</td></tr>';
