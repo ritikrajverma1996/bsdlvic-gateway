@@ -1206,37 +1206,13 @@
           </p>
         </div>
 
-        <div class="birthday-grid">
-          <article class="bday-card">
-            <div class="bday-badge" data-i18n="bdayBadge">&#127881; Happy Birthday</div>
-            <div class="bday-avatar">AA</div>
-            <div class="bday-name">Aarav Verma</div>
-            <span class="bday-class">Class Nursery</span>
-            <p class="bday-wish" data-i18n="bdayWish1">Wishing you a joyful birthday filled with smiles, curiosity, and bright beginnings!</p>
-          </article>
-
-          <article class="bday-card">
-            <div class="bday-badge" data-i18n="bdayBadge">&#127881; Happy Birthday</div>
-            <div class="bday-avatar" style="background:linear-gradient(135deg,#e88b1a,#0d477a);">AS</div>
-            <div class="bday-name">Ananya Singh</div>
-            <span class="bday-class">Class KG</span>
-            <p class="bday-wish" data-i18n="bdayWish2">May your day sparkle with happiness and your year shine with new achievements.</p>
-          </article>
-
-          <article class="bday-card">
-            <div class="bday-badge" data-i18n="bdayBadge">&#127881; Happy Birthday</div>
-            <div class="bday-avatar" style="background:linear-gradient(135deg,#0b3d69,#16a34a);">RP</div>
-            <div class="bday-name">Rohan Patel</div>
-            <span class="bday-class">Class 10</span>
-            <p class="bday-wish" data-i18n="bdayWish3">Warm wishes for good health, confidence, and great success in your upcoming board exams.</p>
-          </article>
-
-          <article class="bday-card">
-            <div class="bday-badge" data-i18n="bdayBadge">&#127881; Happy Birthday</div>
-            <div class="bday-avatar" style="background:linear-gradient(135deg,#c77d12,#0f5c9e);">PY</div>
-            <div class="bday-name">Priya Yadav</div>
-            <span class="bday-class">Class 11</span>
-            <p class="bday-wish" data-i18n="bdayWish4">May you keep growing with knowledge, kindness, and excellence in every step ahead.</p>
+        <div id="birthday-list" class="birthday-grid">
+          <article class="bday-card" style="grid-column: 1 / -1; padding: 28px 20px;">
+            <div class="bday-badge" data-i18n="bdayEmptyBadge">&#127874; Birthdays</div>
+            <div class="bday-name" data-i18n="bdayEmptyTitle">No birthdays listed today</div>
+            <p class="bday-wish" data-i18n="bdayEmptyDesc">
+              No birthdays listed today &mdash; updates automatically from school records.
+            </p>
           </article>
         </div>
       </div>
@@ -1545,11 +1521,9 @@
         bdayKicker: 'Campus Celebrations',
         bdayHeading: '\uD83C\uDF82 Today\u2019s Student Birthdays',
         bdaySub: 'Warm birthday wishes from the entire B.S.D.L.V.I.C. family to our shining stars!',
-        bdayBadge: '\uD83C\uDF89 Happy Birthday',
-        bdayWish1: 'Wishing you a joyful birthday filled with smiles, curiosity, and bright beginnings!',
-        bdayWish2: 'May your day sparkle with happiness and your year shine with new achievements.',
-        bdayWish3: 'Warm wishes for good health, confidence, and great success in your upcoming board exams.',
-        bdayWish4: 'May you keep growing with knowledge, kindness, and excellence in every step ahead.',
+        bdayEmptyBadge: '\uD83C\uDF82 Birthdays',
+        bdayEmptyTitle: 'No birthdays listed today',
+        bdayEmptyDesc: 'No birthdays listed today \u2014 updates automatically from school records.',
         certKicker: 'Student Records & Verification',
         certHeading: 'Certificates (TC & Character)',
         tcCardTitle: 'Transfer Certificate (TC)',
@@ -1642,11 +1616,9 @@
         bdayKicker: '\u092a\u0930\u093f\u0938\u0930 \u0909\u0924\u094d\u0938\u0935',
         bdayHeading: '\uD83C\uDF82 \u0906\u091c \u0915\u0947 \u0935\u093f\u0926\u094d\u092f\u093e\u0930\u094d\u0925\u0940 \u091c\u0928\u094d\u092e\u0926\u093f\u0928',
         bdaySub: 'B.S.D.L.V.I.C. \u092a\u0930\u093f\u0935\u093e\u0930 \u0915\u0940 \u0913\u0930 \u0938\u0947 \u0939\u092e\u093e\u0930\u0947 \u0938\u092d\u0940 \u091b\u093e\u0924\u094d\u0930\u094b\u0902 \u0915\u094b \u091c\u0928\u094d\u092e\u0926\u093f\u0928 \u0915\u0940 \u0939\u093e\u0930\u094d\u0926\u093f\u0915 \u0936\u0941\u092d\u0915\u093e\u092e\u0928\u093e\u090f\u0902!',
-        bdayBadge: '\uD83C\uDF89 \u091c\u0928\u094d\u092e\u0926\u093f\u0928 \u0915\u0940 \u092c\u0927\u093e\u0908',
-        bdayWish1: '\u0906\u092a\u0915\u093e \u091c\u0928\u094d\u092e\u0926\u093f\u0928 \u0916\u0941\u0936\u093f\u092f\u094b\u0902, \u091c\u093f\u091c\u094d\u091e\u093e\u0938\u093e \u0914\u0930 \u0909\u091c\u094d\u091c\u094d\u0935\u0932 \u0936\u0941\u0930\u0941\u0906\u0924\u094b\u0902 \u0938\u0947 \u092d\u0930\u093e \u0939\u094b!',
-        bdayWish2: '\u0906\u092a\u0915\u093e \u0926\u093f\u0928 \u092a\u094d\u0930\u0938\u0928\u094d\u0928\u0924\u093e \u0938\u0947 \u091a\u092e\u0915\u0947 \u0914\u0930 \u0906\u0928\u0947 \u0935\u093e\u0932\u093e \u0935\u0930\u094d\u0937 \u0928\u0908 \u0909\u092a\u0932\u092c\u094d\u0927\u093f\u092f\u094b\u0902 \u0938\u0947 \u092d\u0930\u093e \u0930\u0939\u0947\u0964',
-        bdayWish3: '\u0905\u091a\u094d\u091b\u0947 \u0938\u094d\u0935\u093e\u0938\u094d\u0925\u094d\u092f, \u0906\u0924\u094d\u092e\u0935\u093f\u0936\u094d\u0935\u093e\u0938 \u0914\u0930 \u092c\u094b\u0930\u094d\u0921 \u092a\u0930\u0940\u0915\u094d\u0937\u093e \u092e\u0947\u0902 \u0936\u093e\u0928\u0926\u093e\u0930 \u0938\u092b\u0932\u0924\u093e \u0915\u0940 \u0936\u0941\u092d\u0915\u093e\u092e\u0928\u093e\u090f\u0902\u0964',
-        bdayWish4: '\u0906\u092a \u091c\u094d\u091e\u093e\u0928, \u0935\u093f\u0928\u092e\u094d\u0930\u0924\u093e \u0914\u0930 \u0909\u0924\u094d\u0915\u0943\u0937\u094d\u091f\u0924\u093e \u0915\u0947 \u0938\u093e\u0925 \u0939\u0930 \u0915\u0926\u092e \u092a\u0930 \u0906\u0917\u0947 \u092c\u0922\u093c\u0924\u0947 \u0930\u0939\u0947\u0902\u0964',
+        bdayEmptyBadge: '\uD83C\uDF82 \u091c\u0928\u094d\u092e\u0926\u093f\u0928',
+        bdayEmptyTitle: '\u0906\u091c \u0915\u094b\u0908 \u091c\u0928\u094d\u092e\u0926\u093f\u0928 \u0938\u0942\u091a\u0940\u092c\u0926\u094d\u0927 \u0928\u0939\u0940\u0902 \u0939\u0948',
+        bdayEmptyDesc: '\u0906\u091c \u0915\u094b\u0908 \u091c\u0928\u094d\u092e\u0926\u093f\u0928 \u0938\u0942\u091a\u0940\u092c\u0926\u094d\u0927 \u0928\u0939\u0940\u0902 \u0939\u0948 \u2014 \u0935\u093f\u0926\u094d\u092f\u093e\u0932\u092f \u0930\u093f\u0915\u0949\u0930\u094d\u0921 \u0938\u0947 \u0905\u092a\u0928\u0947 \u0906\u092a \u0905\u092a\u0921\u0947\u091f \u0939\u094b\u0924\u093e \u0939\u0948\u0964',
         certKicker: '\u0935\u093f\u0926\u094d\u092f\u093e\u0930\u094d\u0925\u0940 \u0905\u092d\u093f\u0932\u0947\u0916 \u0935 \u0938\u0924\u094d\u092f\u093e\u092a\u0928',
         certHeading: '\u092a\u094d\u0930\u092e\u093e\u0923 \u092a\u0924\u094d\u0930 (TC \u0935 \u091a\u0930\u093f\u0924\u094d\u0930)',
         tcCardTitle: '\u091f\u094d\u0930\u093e\u0902\u0938\u092b\u0930 \u0938\u0930\u094d\u091f\u093f\u092b\u093f\u0915\u0947\u091f (TC)',
