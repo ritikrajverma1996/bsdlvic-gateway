@@ -26,7 +26,7 @@
     .nav-btns { display: flex; gap: 8px; }
     .nav-btn { padding: 8px 14px; border-radius: 8px; border: none; font-weight: 700; font-size: 13px; cursor: pointer; background: var(--navy-light); color: #fff; }
     .nav-btn.active { background: var(--gold); color: var(--navy); }
-    .container { max-width: 1120px; margin: 18px auto; padding: 0 14px; }
+    .container { max-width: 1140px; margin: 18px auto; padding: 0 14px; }
     .card { background: var(--card); border-radius: 14px; padding: 20px; margin-bottom: 18px; box-shadow: 0 2px 10px rgba(15,23,42,0.06); border: 1px solid var(--border); }
     .card h2 { font-size: 19px; margin-bottom: 14px; color: var(--navy); }
     .card h3 { font-size: 16px; margin-bottom: 10px; color: var(--navy); }
@@ -264,13 +264,17 @@
             <div style="margin-bottom:10px;"><input type="text" id="aStuName" placeholder="Full Name" /></div>
             <div class="grid grid-2" style="margin-bottom:10px;"><select id="aStuClass"></select><input type="text" id="aStuRoll" placeholder="Roll No" /></div>
             <div style="margin-bottom:10px;"><input type="text" id="aStuMobile" placeholder="Mobile" /></div>
-            <div class="grid grid-2" style="margin-bottom:12px;"><input type="text" id="aStuId" placeholder="User ID" /><input type="text" id="aStuPass" placeholder="Password" value="1234" /></div>
+            <div class="grid grid-3" style="margin-bottom:12px;">
+              <input type="text" id="aStuId" placeholder="User ID" />
+              <input type="text" id="aStuPass" placeholder="Password" value="1234" />
+              <input type="number" id="aStuDays" placeholder="Access Days (0=Unlimited)" min="0" value="7" />
+            </div>
             <button class="btn btn-primary" onclick="adminAddStudent()">Add Approved Student</button>
           </div>
           <div class="card">
             <h2>Bulk Upload & Backup</h2>
             <div style="margin-bottom:8px;"><input type="file" id="bulkStuFile" accept=".xlsx,.xls,.csv" onchange="handleBulkStudentUpload(event)" /></div>
-            <div style="font-size:12px; color:var(--muted); margin-bottom:12px;">Columns: name, class, rollNo, mobile, userId, password</div>
+            <div style="font-size:12px; color:var(--muted); margin-bottom:12px;">Columns: name, class, rollNo, mobile, userId, password, accessDays (optional)</div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button class="btn btn-outline btn-sm" style="color:var(--gold-dark); border-color:#fde68a;" onclick="downloadSampleStudentExcel()">Download Sample Student Excel</button>
               <button class="btn btn-outline btn-sm" onclick="backupJson()">Backup JSON</button>
@@ -282,11 +286,15 @@
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
             <h2 style="margin:0;">Registered Students</h2>
-            <button class="btn btn-red btn-sm" onclick="cleanBlankStudents()">Clean Blank Students</button>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <label style="margin:0; font-size:12px;">Approve Days:</label>
+              <input type="number" id="defaultApproveDays" min="0" value="7" style="width:72px; padding:6px 8px;" />
+              <button class="btn btn-red btn-sm" onclick="cleanBlankStudents()">Clean Blank Students</button>
+            </div>
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Name</th><th>Class / Roll</th><th>User ID / Pass</th><th>Status</th><th>Actions</th></tr></thead>
+              <thead><tr><th>Name</th><th>Class / Roll</th><th>User ID / Pass</th><th>Status & Access</th><th>Actions</th></tr></thead>
               <tbody id="adminStudentsBody"></tbody>
             </table>
           </div>
@@ -360,6 +368,7 @@
     let draftQuestions = [], currentStudent = null, isAdminLoggedIn = false;
     let activeExam = null, activeSessionId = null, examQuestions = [], userAnswers = {};
     let currentQIndex = 0, examTimerId = null, secondsLeft = 0, currentReviewResult = null, scheduleRefreshTimer = null;
+    let trustedClockCache = { now: Date.now(), clockTampered: false, fetchedAt: 0 };
 
     function populateClasses() {
       ['regClass', 'examClass', 'aStuClass'].forEach(id => {
@@ -400,6 +409,47 @@
       return Array.from(map.values());
     }
 
+    function computeAccessExpiry(days, fromMs = Date.now()) {
+      const d = Number(days);
+      if (!Number.isFinite(d) || d <= 0) return null;
+      return fromMs + Math.round(d) * 86400000;
+    }
+
+    async function getTrustedNow(force = false) {
+      const localNow = Date.now();
+      if (!force && (localNow - trustedClockCache.fetchedAt) < 15000) {
+        return { now: trustedClockCache.now + (localNow - trustedClockCache.fetchedAt), clockTampered: trustedClockCache.clockTampered };
+      }
+      let serverNow = null;
+      if (db) {
+        try {
+          const ref = db.collection('portal_data').doc('server_time');
+          await ref.set({ ts: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+          const snap = await ref.get();
+          const ts = snap.exists && snap.data().ts ? snap.data().ts.toMillis() : null;
+          if (ts) serverNow = ts;
+        } catch (_) {}
+      }
+      const effectiveNow = serverNow || localNow;
+      const prevSeen = Number(localStorage.getItem('bsdlv_last_seen_ms') || 0);
+      const clockTampered = !serverNow && prevSeen > 0 && (localNow + 120000 < prevSeen);
+      if (!clockTampered) {
+        localStorage.setItem('bsdlv_last_seen_ms', String(Math.max(prevSeen, effectiveNow)));
+      }
+      trustedClockCache = { now: effectiveNow, clockTampered, fetchedAt: localNow };
+      return { now: effectiveNow, clockTampered };
+    }
+
+    function getStudentAccessStatus(stu, nowMs = Date.now(), clockTampered = false) {
+      if (!stu || !stu.approved) return { allowed: false, code: 'pending', label: 'Pending' };
+      if (clockTampered) return { allowed: false, code: 'clock', label: 'Check Device Time' };
+      if (!stu.validUntil) return { allowed: true, code: 'unlimited', label: 'Unlimited' };
+      const diff = Number(stu.validUntil) - nowMs;
+      if (diff <= 0) return { allowed: false, code: 'expired', label: 'Expired' };
+      const daysLeft = Math.ceil(diff / 86400000);
+      return { allowed: true, code: 'active', label: `${daysLeft}d left` };
+    }
+
     function computeExamRanks() {
       const groups = new Map();
       (state.results || []).forEach(r => {
@@ -416,9 +466,7 @@
         });
         let currentRank = 1;
         sorted.forEach((item, idx) => {
-          if (idx > 0 && (Number(item.score) || 0) < (Number(sorted[idx - 1].score) || 0)) {
-            currentRank = idx + 1;
-          }
+          if (idx > 0 && (Number(item.score) || 0) < (Number(sorted[idx - 1].score) || 0)) currentRank = idx + 1;
           rankMap.set(item.id, { rank: currentRank, total: sorted.length });
         });
       });
@@ -504,7 +552,7 @@
       const id = document.getElementById('regId').value.trim().toLowerCase(), pass = document.getElementById('regPass').value.trim();
       if (!name || !roll || !id || !pass) return showToast('Please fill required fields');
       if (state.students.some(s => s && String(s.id).toLowerCase() === id)) return showToast('Student ID already exists');
-      state.students.push({ id, name, cls, roll, mobile, pass, approved: false, createdAt: Date.now() });
+      state.students.push({ id, name, cls, roll, mobile, pass, approved: false, accessDays: 0, validUntil: null, createdAt: Date.now() });
       syncSave('students');
       document.getElementById('regSuccessId').textContent = id;
       openModal('regSuccessModal');
@@ -513,11 +561,17 @@
       renderAll();
     }
 
-    function studentLogin() {
+    async function studentLogin() {
       const id = document.getElementById('stuLoginId').value.trim().toLowerCase(), pass = document.getElementById('stuLoginPass').value.trim();
       const stu = state.students.find(s => s && String(s.id).toLowerCase() === id && String(s.pass) === pass);
       if (!stu) return showToast('Invalid Student ID or Password');
       if (!stu.approved) return showToast('Account pending approval. Contact your school.');
+      const { now, clockTampered } = await getTrustedNow(true);
+      const access = getStudentAccessStatus(stu, now, clockTampered);
+      if (!access.allowed) {
+        if (access.code === 'clock') return showToast('Device ka time galat hai, Automatic Date & Time on karein.');
+        if (access.code === 'expired') return showToast('Exam access expire ho gaya hai. School se renew karwayein.');
+      }
       currentStudent = stu;
       document.getElementById('studentAuthCard').classList.add('hidden');
       document.getElementById('studentDashboard').classList.remove('hidden');
@@ -535,13 +589,17 @@
 
     function renderStudentDashboard() {
       if (!currentStudent) return;
-      document.getElementById('stuWelcome').textContent = 'Welcome, ' + currentStudent.name;
-      document.getElementById('stuMeta').textContent = `${currentStudent.cls} | Roll No: ${currentStudent.roll} | ID: ${currentStudent.id}`;
+      const liveStu = state.students.find(s => s && String(s.id).toLowerCase() === String(currentStudent.id).toLowerCase()) || currentStudent;
+      currentStudent = liveStu;
+      const access = getStudentAccessStatus(liveStu, trustedClockCache.now, trustedClockCache.clockTampered);
+      document.getElementById('stuWelcome').textContent = 'Welcome, ' + liveStu.name;
+      document.getElementById('stuMeta').textContent = `${liveStu.cls} | Roll No: ${liveStu.roll} | ID: ${liveStu.id} | Access: ${access.label}`;
+
       const now = Date.now();
-      const exams = state.exams.filter(e => e.cls === currentStudent.cls);
+      const exams = state.exams.filter(e => e.cls === liveStu.cls);
       const list = document.getElementById('stuExamsList');
       list.innerHTML = exams.length ? exams.map(e => {
-        const attempted = state.results.find(r => r.examId === e.id && String(r.studentId).toLowerCase() === String(currentStudent.id).toLowerCase());
+        const attempted = state.results.find(r => r.examId === e.id && String(r.studentId).toLowerCase() === String(liveStu.id).toLowerCase());
         const startMs = e.startTime ? new Date(e.startTime).getTime() : null;
         const endMs = e.endTime ? new Date(e.endTime).getTime() : null;
         let badge = '<span class="badge badge-green">Live Now</span>';
@@ -549,6 +607,9 @@
         if (attempted) {
           badge = '<span class="badge badge-blue">Attempted</span>';
           btn = `<button class="btn btn-outline" style="width:100%; color:var(--green);" disabled>Attempted • Score: ${attempted.score}/${attempted.totalMarks}</button>`;
+        } else if (!access.allowed) {
+          badge = '<span class="badge badge-red">' + escapeHtml(access.label) + '</span>';
+          btn = `<button class="btn btn-outline" style="width:100%; color:var(--red);" disabled>Access Locked — Contact School</button>`;
         } else if (startMs && now < startMs) {
           badge = '<span class="badge badge-amber">Scheduled</span>';
           btn = `<button class="btn btn-outline" style="width:100%;" disabled>Starts on ${formatDateTime(e.startTime)}</button>`;
@@ -557,10 +618,10 @@
           btn = `<button class="btn btn-outline" style="width:100%;" disabled>Time Over</button>`;
         }
         return `<div class="card" style="margin-bottom:0;"><div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span class="badge badge-blue">${e.cls}</span>${badge}</div><h3 style="margin-bottom:4px;">${escapeHtml(e.title)}</h3><div style="font-size:13px; color:var(--muted); margin-bottom:10px;">${e.questions.length} Questions • ${e.duration} Minutes</div>${btn}</div>`;
-      }).join('') : `<div class="card" style="grid-column:1/-1; color:var(--muted);">No exams available for ${currentStudent.cls} yet.</div>`;
+      }).join('') : `<div class="card" style="grid-column:1/-1; color:var(--muted);">No exams available for ${liveStu.cls} yet.</div>`;
 
       const rankMap = computeExamRanks();
-      const hist = state.results.filter(r => String(r.studentId).toLowerCase() === String(currentStudent.id).toLowerCase()).sort((a,b) => (b.submittedAt||0) - (a.submittedAt||0));
+      const hist = state.results.filter(r => String(r.studentId).toLowerCase() === String(liveStu.id).toLowerCase()).sort((a,b) => (b.submittedAt||0) - (a.submittedAt||0));
       document.getElementById('stuHistoryBody').innerHTML = hist.length ? hist.map(r => {
         const rk = rankMap.get(r.id) || { rank: '-', total: '-' };
         return `<tr>
@@ -595,9 +656,15 @@
     function attachAntiCheat() { document.addEventListener('visibilitychange', onVisibilityChange); window.addEventListener('blur', onWindowBlur); }
     function removeAntiCheat() { document.removeEventListener('visibilitychange', onVisibilityChange); window.removeEventListener('blur', onWindowBlur); }
 
-    function startExam(examId) {
+    async function startExam(examId) {
       const exam = state.exams.find(e => e.id === examId);
       if (!exam || !currentStudent) return;
+      const { now, clockTampered } = await getTrustedNow(true);
+      const access = getStudentAccessStatus(currentStudent, now, clockTampered);
+      if (!access.allowed) {
+        renderStudentDashboard();
+        return showToast(access.code === 'clock' ? 'Device ka time galat hai, Automatic Date & Time on karein.' : 'Access expire ho gaya hai. School se renew karwayein.');
+      }
       activeExam = exam; activeSessionId = `${currentStudent.id}_${exam.id}`;
       examQuestions = shuffle(exam.questions).map(q => ({
         ...q,
@@ -682,7 +749,7 @@
         isAdminLoggedIn = true;
         document.getElementById('adminLoginCard').classList.add('hidden');
         document.getElementById('adminDashboard').classList.remove('hidden');
-        renderAdminDashboard();
+        getTrustedNow(true).then(() => renderAdminDashboard());
       } else showToast('Invalid Admin credentials');
     }
     function logoutAdmin() { isAdminLoggedIn = false; document.getElementById('adminLoginCard').classList.remove('hidden'); document.getElementById('adminDashboard').classList.add('hidden'); }
@@ -762,16 +829,20 @@
       const name = document.getElementById('aStuName').value.trim(), cls = document.getElementById('aStuClass').value;
       const roll = document.getElementById('aStuRoll').value.trim(), mobile = document.getElementById('aStuMobile').value.trim();
       const id = document.getElementById('aStuId').value.trim().toLowerCase(), pass = document.getElementById('aStuPass').value.trim();
+      const days = Math.max(0, Number(document.getElementById('aStuDays').value) || 0);
       if (!name || !roll || !id || !pass) return showToast('Fill required fields');
       if (state.students.some(s => s && String(s.id).toLowerCase() === id)) return showToast('User ID exists');
-      state.students.push({ id, name, cls, roll, mobile, pass, approved: true, createdAt: Date.now() });
+      state.students.push({
+        id, name, cls, roll, mobile, pass, approved: true,
+        accessDays: days, validUntil: computeAccessExpiry(days), createdAt: Date.now()
+      });
       syncSave('students');
       ['aStuName','aStuRoll','aStuMobile','aStuId'].forEach(f => document.getElementById(f).value = '');
-      renderAdminDashboard(); showToast('Student added & approved');
+      renderAdminDashboard(); showToast(days ? `Student added (${days}d access)` : 'Student added (Unlimited)');
     }
 
     function downloadSampleStudentExcel() {
-      const ws = XLSX.utils.json_to_sheet([{ name: 'Student Name', class: 'Class 10', rollNo: '1', mobile: '9876543210', userId: 'stu101', password: '123' }]);
+      const ws = XLSX.utils.json_to_sheet([{ name: 'Student Name', class: 'Class 10', rollNo: '1', mobile: '9876543210', userId: 'stu101', password: '123', accessDays: 7 }]);
       const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Students');
       XLSX.writeFile(wb, 'sample_students.xlsx');
     }
@@ -786,7 +857,14 @@
         rows.forEach(r => {
           const id = String(r.userId || r.id || '').trim().toLowerCase();
           if (!id || state.students.some(s => s && String(s.id).toLowerCase() === id)) return;
-          state.students.push({ id, name: String(r.name || '').trim(), cls: String(r.class || 'Class 10').trim(), roll: String(r.rollNo || r.roll || '').trim(), mobile: String(r.mobile || '').trim(), pass: String(r.password || '1234').trim(), approved: true, createdAt: Date.now() });
+          const rawDays = Number(r.accessDays ?? r.days ?? 0);
+          const days = Number.isFinite(rawDays) && rawDays > 0 ? Math.round(rawDays) : 0;
+          state.students.push({
+            id, name: String(r.name || '').trim(), cls: String(r.class || 'Class 10').trim(),
+            roll: String(r.rollNo || r.roll || '').trim(), mobile: String(r.mobile || '').trim(),
+            pass: String(r.password || '1234').trim(), approved: true,
+            accessDays: days, validUntil: computeAccessExpiry(days), createdAt: Date.now()
+          });
           count++;
         });
         syncSave('students'); renderAdminDashboard(); showToast(`Imported ${count} students`);
@@ -813,7 +891,27 @@
       reader.readAsText(file);
     }
 
-    function toggleApprove(idx) { const s = state.students[idx]; if (s) { s.approved = !s.approved; syncSave('students'); renderAdminDashboard(); } }
+    function toggleApprove(idx) {
+      const s = state.students[idx]; if (!s) return;
+      if (!s.approved) {
+        const days = Math.max(0, Number(document.getElementById('defaultApproveDays').value) || 0);
+        s.approved = true;
+        s.accessDays = days;
+        s.validUntil = computeAccessExpiry(days);
+      } else {
+        s.approved = false;
+      }
+      syncSave('students'); renderAdminDashboard();
+    }
+    function renewStudentAccess(idx, days) {
+      const s = state.students[idx]; if (!s) return;
+      const d = Number(days) || 0;
+      s.approved = true;
+      s.accessDays = d;
+      s.validUntil = computeAccessExpiry(d);
+      syncSave('students'); renderAdminDashboard();
+      showToast(d ? `Access renewed for ${d} days` : 'Set to Unlimited');
+    }
     function hardDeleteStudent(idx) {
       if (!confirm('Hard delete this student record permanently?')) return;
       const removed = state.students[idx];
@@ -842,15 +940,22 @@
         <td>${e.questions.length}</td><td><button class="btn btn-red btn-sm" onclick="deleteExam('${e.id}')">Delete</button></td>
       </tr>`).join('') : '<tr><td colspan="6" style="color:var(--muted);">No exams published.</td></tr>';
 
+      const nowMs = trustedClockCache.now || Date.now();
       document.getElementById('adminStudentsBody').innerHTML = state.students.length ? state.students.map((s, idx) => {
         const item = s || {};
+        const acc = getStudentAccessStatus(item, nowMs, trustedClockCache.clockTampered);
+        const badgeCls = !item.approved ? 'badge-amber' : (acc.code === 'expired' ? 'badge-red' : 'badge-green');
+        const statusLabel = !item.approved ? 'Pending' : acc.label;
         return `<tr>
           <td><b>${escapeHtml(item.name || '[Blank Name]')}</b></td>
           <td>${escapeHtml(item.cls || '[No Class]')} / ${escapeHtml(item.roll || '-')}</td>
           <td>${escapeHtml(item.id || '[No ID]')} / ${escapeHtml(item.pass || '-')}</td>
-          <td>${item.approved ? '<span class="badge badge-green">Approved</span>' : '<span class="badge badge-amber">Pending</span>'}</td>
+          <td><span class="badge ${badgeCls}">${escapeHtml(statusLabel)}</span></td>
           <td style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="btn btn-outline btn-sm" onclick="toggleApprove(${idx})">${item.approved ? 'Unapprove' : 'Approve'}</button>
+            <button class="btn btn-outline btn-sm" onclick="renewStudentAccess(${idx}, 7)">+7d</button>
+            <button class="btn btn-outline btn-sm" onclick="renewStudentAccess(${idx}, 30)">+30d</button>
+            <button class="btn btn-outline btn-sm" onclick="renewStudentAccess(${idx}, 0)">∞</button>
             <button class="btn btn-outline btn-sm" onclick="resetStudentAttempt('${escapeHtml(item.id || '')}')">Reset Attempt</button>
             <button class="btn btn-red btn-sm" onclick="hardDeleteStudent(${idx})">Hard Delete</button>
           </td>
@@ -914,7 +1019,7 @@
     function escapeHtml(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
     function renderAll() { if (currentStudent) renderStudentDashboard(); if (isAdminLoggedIn) renderAdminDashboard(); }
 
-    populateClasses(); loadLocal(); startFirestoreSync();
+    populateClasses(); loadLocal(); startFirestoreSync(); getTrustedNow(false);
   </script>
 </body>
 </html>
