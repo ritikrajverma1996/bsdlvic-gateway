@@ -499,7 +499,7 @@
       color: var(--muted);
     }
 
-    /* ERP Portals Grid */
+    /* ERP & Certificates Grids */
     .cards-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
@@ -538,6 +538,12 @@
       margin-top: 6px;
     }
 
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
     .card-link {
       display: inline-flex;
       align-items: center;
@@ -549,6 +555,7 @@
       font-size: 0.88rem;
       background: var(--blue-dark);
       color: #fff;
+      flex: 1 1 auto;
     }
 
     .card-link.orange {
@@ -560,6 +567,64 @@
       background: #fff;
       color: var(--blue-dark);
       border: 1px solid var(--blue-primary);
+    }
+
+    /* Contact Details Section */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 18px;
+    }
+
+    .contact-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--blue-primary);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .contact-box.accent {
+      border-left-color: var(--orange-bright);
+    }
+
+    .contact-box h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--blue-dark);
+      margin-bottom: 6px;
+    }
+
+    .contact-box p,
+    .contact-box a {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .contact-box a {
+      color: var(--blue-primary);
+      font-weight: 700;
+    }
+
+    .contact-box a:hover {
+      text-decoration: underline;
+    }
+
+    /* Map Section */
+    .map-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .map-card iframe {
+      display: block;
+      width: 100%;
+      height: 360px;
+      border: 0;
     }
 
     /* Footer */
@@ -704,6 +769,9 @@
       .hero {
         padding: 28px 14px 64px;
       }
+      .map-card iframe {
+        height: 290px;
+      }
     }
   </style>
 </head>
@@ -754,8 +822,10 @@
         <a href="#about" data-i18n="navAbout">About Us</a>
         <a href="#erp-portals" data-i18n="navAcademics">Academics</a>
         <a href="#enquiry-card" data-i18n="navAdmissions">Admissions</a>
+        <a href="#certificates" data-i18n="navCertificates">Certificates</a>
         <a href="#erp-portals" data-i18n="navPortals">ERP Portals</a>
-        <a href="#contact" data-i18n="navContact">Contact</a>
+        <a href="#contact-details" data-i18n="navContact">Contact</a>
+        <a href="#map" data-i18n="navMap">Map</a>
       </nav>
     </div>
   </header>
@@ -960,6 +1030,101 @@
         </article>
       </div>
     </section>
+
+    <!-- Certificates Section -->
+    <section id="certificates" class="section-block">
+      <div class="section-head">
+        <div class="section-kicker" data-i18n="certKicker">Student Records &amp; Verification</div>
+        <h2 data-i18n="certHeading">Certificates (TC &amp; Character)</h2>
+      </div>
+
+      <div class="cards-grid">
+        <article class="info-card featured-admin">
+          <div>
+            <h3 data-i18n="tcCardTitle">Transfer Certificate (TC)</h3>
+            <p data-i18n="tcCardCopy">Verify issued TC records or submit an application to the school office for alumni &amp; leaving records.</p>
+          </div>
+          <div class="card-actions">
+            <a class="card-link" href="admin.html#certificates" data-i18n="verifyCertCta">Verify / Download &rarr;</a>
+            <a
+              class="card-link orange"
+              href="https://wa.me/918960272824?text=Hello%2C%20I%20want%20to%20apply%20for%20Transfer%20Certificate%20(TC)%20at%20B.S.D.L.V.I.C."
+              target="_blank"
+              rel="noopener noreferrer"
+              data-i18n="applyWaCta"
+            >
+              WhatsApp Request
+            </a>
+          </div>
+        </article>
+
+        <article class="info-card featured-student">
+          <div>
+            <h3 data-i18n="ccCardTitle">Character Certificate</h3>
+            <p data-i18n="ccCardCopy">Request character certificate verification or print-ready records through authorized desk support.</p>
+          </div>
+          <div class="card-actions">
+            <a class="card-link" href="admin.html#certificates" data-i18n="verifyCertCta">Verify / Download &rarr;</a>
+            <a
+              class="card-link outline"
+              href="mailto:bsdlvhs@gmail.com?subject=Character%20Certificate%20Request%20-%20B.S.D.L.V.I.C."
+              data-i18n="emailDeskCta"
+            >
+              Email Desk
+            </a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Contact Details Section -->
+    <section id="contact-details" class="section-block">
+      <div class="section-head">
+        <div class="section-kicker" data-i18n="contactKicker">Campus Helpdesk</div>
+        <h2 data-i18n="contactHeading">Contact Details</h2>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-box">
+          <h3 data-i18n="addrTitle">Campus Address</h3>
+          <p>
+            Baba Shri Darshan Lal Verma Inter College<br />
+            Mohaddinpur, Naibasti, Madhoganj,<br />
+            Hardoi, Uttar Pradesh
+          </p>
+        </div>
+
+        <div class="contact-box accent">
+          <h3 data-i18n="phoneTitle">Phone / WhatsApp</h3>
+          <p><a href="tel:+918960272824">+91 8960272824</a></p>
+          <p><a href="tel:+919198737790">+91 9198737790</a></p>
+        </div>
+
+        <div class="contact-box">
+          <h3 data-i18n="emailTitle">Email &amp; Website</h3>
+          <p><a href="mailto:bsdlvhs@gmail.com">bsdlvhs@gmail.com</a></p>
+          <p><a href="https://www.bsdlv.in" target="_blank" rel="noopener noreferrer">www.bsdlv.in</a></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Map Section (Just above Footer) -->
+    <section id="map" class="section-block">
+      <div class="section-head">
+        <div class="section-kicker" data-i18n="mapKicker">Directions</div>
+        <h2 data-i18n="mapHeading">School Location Map</h2>
+      </div>
+
+      <div class="map-card">
+        <iframe
+          title="B.S.D.L.V.I.C. Madhoganj Hardoi Location Map"
+          src="https://www.google.com/maps?q=Baba%20Shri%20Darshan%20Lal%20Verma%20Inter%20College%20Madhoganj%20Hardoi&output=embed"
+          loading="lazy"
+          allowfullscreen=""
+          referrerpolicy="no-referrer-when-downgrade"
+        ></iframe>
+      </div>
+    </section>
   </main>
 
   <!-- Mandatory Footer -->
@@ -974,6 +1139,7 @@
       <div>
         <strong data-i18n="footerContactTitle">Official Contact</strong>
         <div>Email: <a href="mailto:bsdlvhs@gmail.com">bsdlvhs@gmail.com</a></div>
+        <div>Phone: <a href="tel:+918960272824">+91 8960272824</a> / <a href="tel:+919198737790">+91 9198737790</a></div>
         <div>Website: <a href="https://www.bsdlv.in" target="_blank" rel="noopener noreferrer">www.bsdlv.in</a></div>
       </div>
 
@@ -1018,6 +1184,9 @@
         >
           Admin / Teacher Login
         </a>
+        <a class="card-link outline" href="#certificates" onclick="toggleHelp(false)" data-i18n="navCertificates">
+          Certificates
+        </a>
         <a class="card-link outline" href="#enquiry-card" onclick="toggleHelp(false)" data-i18n="enquiryTitle">
           Admission Enquiry 2027&ndash;2028
         </a>
@@ -1034,8 +1203,10 @@
         navAbout: 'About Us',
         navAcademics: 'Academics',
         navAdmissions: 'Admissions',
+        navCertificates: 'Certificates',
         navPortals: 'ERP Portals',
         navContact: 'Contact',
+        navMap: 'Map',
         adminLogin: 'Admin / Teacher Login',
         studentLogin: 'Student Login',
         heroBadge: 'U.P. Board Affiliated \u2022 Simption ERP Connected',
@@ -1089,6 +1260,22 @@
         examCardTitle: 'Online Exam Portal',
         examCardCopy: 'Register with your student ID, attempt scheduled online CBT exams, and download result PDFs.',
         examCardCta: 'Open Online Exam Portal \u2192',
+        certKicker: 'Student Records & Verification',
+        certHeading: 'Certificates (TC & Character)',
+        tcCardTitle: 'Transfer Certificate (TC)',
+        tcCardCopy: 'Verify issued TC records or submit an application to the school office for alumni & leaving records.',
+        ccCardTitle: 'Character Certificate',
+        ccCardCopy: 'Request character certificate verification or print-ready records through authorized desk support.',
+        verifyCertCta: 'Verify / Download \u2192',
+        applyWaCta: 'WhatsApp Request',
+        emailDeskCta: 'Email Desk',
+        contactKicker: 'Campus Helpdesk',
+        contactHeading: 'Contact Details',
+        addrTitle: 'Campus Address',
+        phoneTitle: 'Phone / WhatsApp',
+        emailTitle: 'Email & Website',
+        mapKicker: 'Directions',
+        mapHeading: 'School Location Map',
         footerContactTitle: 'Official Contact',
         footerNoticeTitle: 'Portal Notice',
         footerNoticeCopy: 'Authorized ERP access only.',
@@ -1100,8 +1287,10 @@
         navAbout: '\u092a\u0930\u093f\u091a\u092f',
         navAcademics: '\u0936\u0948\u0915\u094d\u0937\u0923\u093f\u0915',
         navAdmissions: '\u092a\u094d\u0930\u0935\u0947\u0936',
+        navCertificates: '\u092a\u094d\u0930\u092e\u093e\u0923 \u092a\u0924\u094d\u0930',
         navPortals: 'ERP \u092a\u094b\u0930\u094d\u091f\u0932',
         navContact: '\u0938\u0902\u092a\u0930\u094d\u0915',
+        navMap: '\u092e\u0948\u092a',
         adminLogin: '\u090f\u0921\u094d\u092e\u093f\u0928 / \u0936\u093f\u0915\u094d\u0937\u0915 \u0932\u0949\u0917\u093f\u0928',
         studentLogin: '\u0935\u093f\u0926\u094d\u092f\u093e\u0930\u094d\u0925\u0940 \u0932\u0949\u0917\u093f\u0928',
         heroBadge: '\u092f\u0942.\u092a\u0940. \u092c\u094b\u0930\u094d\u0921 \u092e\u093e\u0928\u094d\u092f\u0924\u093e\u092a\u094d\u0930\u093e\u092a\u094d\u0924 \u2022 \u0938\u093f\u092e\u094d\u092a\u094d\u0936\u0928 ERP \u091c\u0941\u0921\u093c\u093e',
@@ -1155,6 +1344,22 @@
         examCardTitle: '\u0911\u0928\u0932\u093e\u0907\u0928 \u092a\u0930\u0940\u0915\u094d\u0937\u093e \u092a\u094b\u0930\u094d\u091f\u0932',
         examCardCopy: '\u0905\u092a\u0928\u0947 \u0938\u094d\u091f\u0942\u0921\u0947\u0902\u091f ID \u0938\u0947 \u0930\u091c\u093f\u0938\u094d\u091f\u0930 \u0915\u0930\u0947\u0902, \u0911\u0928\u0932\u093e\u0907\u0928 CBT \u092a\u0930\u0940\u0915\u094d\u0937\u093e \u0926\u0947\u0902 \u0914\u0930 \u0930\u093f\u091c\u0932\u094d\u091f PDF \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0915\u0930\u0947\u0902\u0964',
         examCardCta: '\u0911\u0928\u0932\u093e\u0907\u0928 \u092a\u0930\u0940\u0915\u094d\u0937\u093e \u092a\u094b\u0930\u094d\u091f\u0932 \u0916\u094b\u0932\u0947\u0902 \u2192',
+        certKicker: '\u0935\u093f\u0926\u094d\u092f\u093e\u0930\u094d\u0925\u0940 \u0905\u092d\u093f\u0932\u0947\u0916 \u0935 \u0938\u0924\u094d\u092f\u093e\u092a\u0928',
+        certHeading: '\u092a\u094d\u0930\u092e\u093e\u0923 \u092a\u0924\u094d\u0930 (TC \u0935 \u091a\u0930\u093f\u0924\u094d\u0930)',
+        tcCardTitle: '\u091f\u094d\u0930\u093e\u0902\u0938\u092b\u0930 \u0938\u0930\u094d\u091f\u093f\u092b\u093f\u0915\u0947\u091f (TC)',
+        tcCardCopy: '\u091c\u093e\u0930\u0940 TC \u0915\u093e \u0938\u0924\u094d\u092f\u093e\u092a\u0928 \u0915\u0930\u0947\u0902 \u092f\u093e \u0935\u093f\u0926\u094d\u092f\u093e\u0932\u092f \u0915\u093e\u0930\u094d\u092f\u093e\u0932\u092f \u092e\u0947\u0902 \u0906\u0935\u0947\u0926\u0928 \u092d\u0947\u091c\u0947\u0902\u0964',
+        ccCardTitle: '\u091a\u0930\u093f\u0924\u094d\u0930 \u092a\u094d\u0930\u092e\u093e\u0923 \u092a\u0924\u094d\u0930',
+        ccCardCopy: '\u091a\u0930\u093f\u0924\u094d\u0930 \u092a\u094d\u0930\u092e\u093e\u0923 \u092a\u0924\u094d\u0930 \u0938\u0924\u094d\u092f\u093e\u092a\u0928 \u092f\u093e \u092a\u094d\u0930\u093f\u0902\u091f \u0939\u0947\u0924\u0941 \u092e\u093e\u0927\u094d\u092f\u092e \u0938\u0947 \u0938\u0902\u092a\u0930\u094d\u0915 \u0915\u0930\u0947\u0902\u0964',
+        verifyCertCta: '\u0938\u0924\u094d\u092f\u093e\u092a\u0928 / \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u2192',
+        applyWaCta: '\u0935\u094d\u0939\u093e\u091f\u094d\u0938\u090f\u092a \u0906\u0935\u0947\u0926\u0928',
+        emailDeskCta: '\u0908\u092e\u0947\u0932 \u0921\u0947\u0938\u094d\u0915',
+        contactKicker: '\u0938\u0902\u092a\u0930\u094d\u0915 \u0939\u0947\u0932\u094d\u092a\u0921\u0947\u0938\u094d\u0915',
+        contactHeading: '\u0938\u0902\u092a\u0930\u094d\u0915 \u0935\u093f\u0935\u0930\u0923',
+        addrTitle: '\u092a\u0930\u093f\u0938\u0930 \u092a\u0924\u093e',
+        phoneTitle: '\u092b\u094b\u0928 / \u0935\u094d\u0939\u093e\u091f\u094d\u0938\u090f\u092a',
+        emailTitle: '\u0908\u092e\u0947\u0932 \u0935 \u0935\u0947\u092c\u0938\u093e\u0907\u091f',
+        mapKicker: '\u0926\u093f\u0936\u093e-\u0928\u093f\u0930\u094d\u0926\u0947\u0936',
+        mapHeading: '\u0935\u093f\u0926\u094d\u092f\u093e\u0932\u092f \u0938\u094d\u0925\u093f\u0924\u093f \u092e\u0948\u092a',
         footerContactTitle: '\u0906\u0927\u093f\u0915\u093e\u0930\u093f\u0915 \u0938\u0902\u092a\u0930\u094d\u0915',
         footerNoticeTitle: '\u092a\u094b\u0930\u094d\u091f\u0932 \u0938\u0942\u091a\u0928\u093e',
         footerNoticeCopy: '\u0915\u0947\u0935\u0932 \u0905\u0927\u093f\u0915\u0943\u0924 ERP \u092a\u094d\u0930\u0935\u0947\u0936\u0964',
@@ -1250,7 +1455,7 @@
           studentName + ' (' + studentClass + ', ' + year + ', ' + reservation + ')';
         waLink.style.display = 'inline-block';
         mailLink.style.display = 'inline-block';
-        waLink.href = 'https://wa.me/?text=' + encodeURIComponent(message);
+        waLink.href = 'https://wa.me/918960272824?text=' + encodeURIComponent(message);
         mailLink.href =
           'mailto:bsdlvhs@gmail.com?subject=' +
           encodeURIComponent('Admission Enquiry ' + year + ' - ' + studentName) +
