@@ -23,35 +23,47 @@
     html { scroll-behavior: smooth; }
     body { background: var(--surface); color: var(--text); line-height: 1.65; overflow-x: hidden; }
 
+    /* Two-Row Sticky Header */
     header {
       background: rgba(255,255,255,0.98); border-bottom: 3px solid var(--amber);
       position: sticky; top: 0; z-index: 80; box-shadow: 0 4px 18px rgba(11,105,184,0.1);
     }
     .nav-wrap {
       max-width: 1200px; margin: 0 auto; padding: 10px 16px;
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .brand-row {
+      width: 100%; display: flex; justify-content: center; align-items: center; position: relative;
     }
     .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--navy); min-width: 0; }
     .brand-logo-img {
       width: 54px; height: 54px; border-radius: 50%; object-fit: cover;
       background: #fff; border: 2px solid var(--blue); flex-shrink: 0;
     }
-    .brand strong { display: block; font-size: 16px; line-height: 1.15; color: var(--blue); }
-    .brand small { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
+    .brand strong { display: block; font-size: 18px; line-height: 1.15; color: var(--blue); }
+    .brand small { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 320px; }
 
     .menu-toggle {
-      display: none; background: var(--blue); color: #fff; border: none;
+      display: none; position: absolute; right: 0;
+      background: var(--blue); color: #fff; border: none;
       border-radius: 8px; padding: 8px 12px; font-size: 18px; font-weight: 700; cursor: pointer;
     }
-    nav { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    nav {
+      display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap;
+      width: 100%; border-top: 1px solid var(--border); padding-top: 8px;
+    }
     nav a, nav button.erp-nav {
       color: var(--navy); background: transparent; border: none; text-decoration: none;
-      font-size: 13.5px; font-weight: 700; padding: 8px 11px; border-radius: 8px; cursor: pointer; white-space: nowrap;
+      font-size: 13.5px; font-weight: 700; padding: 8px 12px; border-radius: 8px; cursor: pointer; white-space: nowrap;
+      transition: all 0.15s ease;
     }
     nav a:hover, nav button.erp-nav:hover { background: var(--cream); color: var(--blue); }
+    nav a.exam-nav { background: var(--teal); color: #fff; }
+    nav a.exam-nav:hover { background: #0a6e63; color: #fff; }
     nav button.erp-nav { border: 2px solid var(--blue); color: var(--blue); }
     nav a.cta-nav { background: linear-gradient(135deg, var(--crimson), var(--amber)); color: #fff; }
 
+    /* ERP Modal */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(10,25,45,0.68); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 200; }
     .modal-backdrop.open { display: flex; }
     .modal-card { background: #fff; border-radius: 16px; max-width: 440px; width: 100%; padding: 24px; border-top: 6px solid var(--amber); box-shadow: 0 24px 54px rgba(10,25,45,0.32); }
@@ -63,6 +75,7 @@
     .choice-link.staff { background: linear-gradient(135deg, var(--navy), var(--blue)); color: #fff; border-color: var(--navy); }
     .choice-link small { display: block; font-size: 12px; font-weight: 500; opacity: 0.85; }
 
+    /* Hero Section */
     .hero {
       position: relative; min-height: 470px; display: flex; align-items: center; color: #fff;
       background:
@@ -87,31 +100,27 @@
     .btn-ghost { background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.65); }
     .btn-play { background: var(--navy); color: #fff; border-color: var(--amber-light); }
 
+    /* Sections */
     .section { padding: 54px 18px; }
     .section-cream { background: linear-gradient(180deg, var(--cream), #eef6ff); }
     .wrap { max-width: 1200px; margin: 0 auto; }
     .eyebrow { font-size: 11.5px; text-transform: uppercase; letter-spacing: 1.4px; color: var(--crimson); font-weight: 900; margin-bottom: 6px; }
     h2.title { font-size: clamp(24px, 3.4vw, 34px); color: var(--navy); margin-bottom: 12px; }
 
-    .bday-box {
-      background: linear-gradient(120deg, #fff3e0 0%, #ffffff 55%, #e3f2fd 100%);
-      border: 2.5px solid var(--amber); border-left: 8px solid var(--crimson);
-      border-radius: 16px; padding: 22px 24px;
-    }
-    .bday-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
-    .bday-chip { background: #fff; border: 1.5px solid var(--amber); padding: 9px 15px; border-radius: 999px; font-weight: 700; color: var(--navy); font-size: 14px; }
-
+    /* Notices */
     .notices-list { display: grid; gap: 12px; }
     .notice-item { background: #fff; border: 1px solid var(--border); border-left: 6px solid var(--blue); border-radius: 12px; padding: 16px 18px; }
     .notice-item strong { color: var(--navy); font-size: 16px; }
     .notice-item span { background: #fff0e5; color: var(--crimson); font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; margin-left: 8px; }
     .notice-item p { color: var(--muted); font-size: 14px; margin-top: 6px; }
 
+    /* Gallery */
     .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
     .gallery-item { background: #fff; border: 2px solid #d9e8f8; border-radius: 14px; overflow: hidden; }
     .gallery-item img { width: 100%; height: 185px; object-fit: cover; display: block; }
     .gallery-item figcaption { padding: 11px 13px; font-size: 13.5px; font-weight: 700; color: var(--navy); background: #f9fcff; }
 
+    /* Enquiry & Map */
     .enquiry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
     .info-pill { background: var(--cream); border: 1.5px solid var(--amber); border-radius: 12px; padding: 18px; margin-top: 12px; }
     .contact-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
@@ -135,6 +144,7 @@
     .map-wrap { margin-top: 26px; border-radius: 16px; overflow: hidden; border: 3px solid var(--teal); }
     .map-wrap iframe { width: 100%; height: 320px; border: 0; display: block; }
 
+    /* Footer */
     footer { background: linear-gradient(90deg, var(--navy), #0c3d6b); color: #dce9f8; padding: 24px 18px; font-size: 13px; }
     .foot-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
     .foot-brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -147,6 +157,7 @@
       .enquiry-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 780px) {
+      .brand-row { justify-content: flex-start; padding-right: 48px; }
       .menu-toggle { display: inline-block; }
       nav {
         display: none; width: 100%; flex-direction: column; align-items: stretch;
@@ -154,35 +165,39 @@
       }
       nav.open { display: flex; }
       nav a, nav button.erp-nav { text-align: left; padding: 10px 12px; }
-      .nav-wrap { flex-wrap: wrap; }
-      .brand small { max-width: 185px; }
+      .brand small { max-width: 195px; }
       .form-row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
+  <!-- Sticky Two-Row Header -->
   <header>
     <div class="nav-wrap">
-      <a class="brand" href="/index.html">
-        <img class="brand-logo-img" src="/logo.png" alt="BSDLVIC Logo" />
-        <div>
-          <strong>B.S.D.L.V.I.C.</strong>
-          <small>Baba Shri Darshan Lal Verma Inter College</small>
-        </div>
-      </a>
-      <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
+      <div class="brand-row">
+        <a class="brand" href="#top">
+          <img class="brand-logo-img" src="/logo.png" alt="BSDLVIC Logo" onerror="this.onerror=null;this.src='https://placehold.co/108x108/0b69b8/ffffff?text=BSDLV';" />
+          <div>
+            <strong>B.S.D.L.V.I.C.</strong>
+            <small>Baba Shri Darshan Lal Verma Inter College</small>
+          </div>
+        </a>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
+      </div>
       <nav id="mainNav">
-        <a href="/about.html">About</a>
-        <a href="/faculty.html">Certificate</a>
+        <a href="/about.html" data-preview-page="About Page (/about.html)">About</a>
+        <a href="/faculty.html" data-preview-page="Certificate Form (/faculty.html)">Certificate</a>
+        <a href="/exam.html" class="exam-nav" data-preview-page="Exam Portal (/exam.html)">Exam Portal</a>
         <a href="#notices">Notice Board</a>
         <a href="#gallery">Gallery</a>
         <button type="button" class="erp-nav" data-open-erp>ERP Login</button>
-        <a href="/admission.html" class="cta-nav">Admissions</a>
-        <a href="/admin.html">Admin</a>
+        <a href="/admission.html" class="cta-nav" data-preview-page="Admissions (/admission.html)">Admissions</a>
+        <a href="/admin.html" data-preview-page="Admin Panel (/admin.html)">Admin</a>
       </nav>
     </div>
   </header>
 
+  <!-- ERP Login Modal -->
   <div id="erpModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-top">
@@ -200,11 +215,26 @@
     </div>
   </div>
 
-  <section class="hero">
+  <!-- Preview-Only Modal for External Sub-Pages -->
+  <div id="pagePreviewModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3 id="pagePreviewTitle">Page Preview</h3>
+        <button type="button" class="modal-close" id="closePagePreview">×</button>
+      </div>
+      <p id="pagePreviewDesc" style="color:var(--muted);font-size:14px;margin-bottom:14px;">
+        Canvas preview sirf ek single HTML file support karta hai. Live website (bsdlv.in) par ye link seedha aapke page ko open karega.
+      </p>
+      <button type="button" class="btn btn-crimson" id="okPagePreview" style="width:100%;">Theek hai</button>
+    </div>
+  </div>
+
+  <!-- Hero Section -->
+  <section id="top" class="hero">
     <div class="hero-inner">
       <div class="hero-box">
         <div class="hero-badge">
-          <img src="/logo.png" alt="BSDLVIC Logo" />
+          <img src="/logo.png" alt="BSDLVIC Logo" onerror="this.onerror=null;this.src='https://placehold.co/76x76/0b69b8/ffffff?text=BSDLV';" />
           <span>UP Board Affiliated • Madhoganj, Hardoi</span>
         </div>
         <h1>EDUCATION IS POWERFUL WEAPON</h1>
@@ -219,32 +249,51 @@
     </div>
   </section>
 
-  <section id="birthdays-section" class="section" style="display:none; padding-bottom:10px;">
-    <div class="wrap">
-      <div class="bday-box">
-        <div class="eyebrow">Today's Birthdays</div>
-        <h2 class="title" style="margin-bottom:4px;">🎂 Happy Birthday Students!</h2>
-        <div id="today-birthdays" class="bday-chips"></div>
-      </div>
-    </div>
-  </section>
-
+  <!-- Notice Board Section -->
   <section id="notices" class="section">
     <div class="wrap">
       <div class="eyebrow">Official Circulars</div>
       <h2 class="title">Notice Board</h2>
-      <div id="live-notices" class="notices-list"><div class="notice-item"><p>Loading notices...</p></div></div>
+      <div id="live-notices" class="notices-list">
+        <div class="notice-item">
+          <strong>Annual Examination Schedule 2026-27</strong> <span>(31-12-2026)</span>
+          <p>Sample Preview Notice: Live notices will load automatically from Firebase Firestore on bsdlv.in.</p>
+        </div>
+        <div class="notice-item">
+          <strong>Admissions Open for Classes 6 to 12</strong> <span>(15-12-2026)</span>
+          <p>Parents and students may visit the college office or submit the online Admission Enquiry form below.</p>
+        </div>
+      </div>
     </div>
   </section>
 
+  <!-- Photo Gallery Section -->
   <section id="gallery" class="section section-cream">
     <div class="wrap">
       <div class="eyebrow">Campus Moments</div>
       <h2 class="title">Photo Gallery</h2>
-      <div id="live-gallery" class="gallery-grid"><div class="notice-item"><p>Loading gallery...</p></div></div>
+      <div id="live-gallery" class="gallery-grid">
+        <figure class="gallery-item">
+          <img src="https://placehold.co/480x320/0a2540/ffffff?text=Campus+View" alt="Campus View" />
+          <figcaption>School Campus</figcaption>
+        </figure>
+        <figure class="gallery-item">
+          <img src="https://placehold.co/480x320/0b69b8/ffffff?text=Annual+Function" alt="Annual Function" />
+          <figcaption>Annual Function</figcaption>
+        </figure>
+        <figure class="gallery-item">
+          <img src="https://placehold.co/480x320/0e8a7d/ffffff?text=Science+Lab" alt="Science Lab" />
+          <figcaption>Science Laboratory</figcaption>
+        </figure>
+        <figure class="gallery-item">
+          <img src="https://placehold.co/480x320/f39c12/ffffff?text=Sports+Day" alt="Sports Day" />
+          <figcaption>Sports Day</figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 
+  <!-- Admission Enquiry Section -->
   <section id="enquiry" class="section">
     <div class="wrap">
       <div class="enquiry-grid">
@@ -266,14 +315,14 @@
               </div>
               <a class="app-link" href="https://play.google.com/store/apps/details?id=simption.bsdlvic&pcampaignid=web_share" target="_blank" rel="noopener">Get on Google Play →</a>
             </div>
-            <p style="font-size:14px;margin-top:12px;">Need Transfer or Character Certificate? <a href="/faculty.html" style="color:var(--crimson);font-weight:800;">Certificate →</a></p>
+            <p style="font-size:14px;margin-top:12px;">Need Transfer or Character Certificate? <a href="/faculty.html" data-preview-page="Certificate Form (/faculty.html)" style="color:var(--crimson);font-weight:800;">Certificate →</a></p>
           </div>
         </div>
         <div class="form-card">
           <form id="homeEnquiryForm">
             <div class="form-row">
-              <div><label>Student Name</label><input type="text" id="hName" required /></div>
-              <div><label>Mobile Number</label><input type="tel" id="hPhone" required /></div>
+              <div><label>Student Name</label><input type="text" id="hName" placeholder="Enter name" required /></div>
+              <div><label>Mobile Number</label><input type="tel" id="hPhone" placeholder="Enter 10-digit number" required /></div>
             </div>
             <div class="form-row">
               <div>
@@ -284,14 +333,15 @@
                   <option>Class 9</option><option>Class 10</option><option>Class 11</option><option>Class 12</option>
                 </select>
               </div>
-              <div><label>Note (Optional)</label><input type="text" id="hNote" /></div>
+              <div><label>Note (Optional)</label><input type="text" id="hNote" placeholder="Any message" /></div>
             </div>
             <button type="submit" class="btn btn-crimson" style="width:100%;margin-top:14px;">Submit Enquiry</button>
           </form>
-          <div id="hStatus" style="margin-top:10px;font-weight:700;color:var(--navy);"></div>
+          <div id="hStatus" style="margin-top:10px;font-weight:700;color:var(--green);"></div>
         </div>
       </div>
 
+      <!-- Embedded Google Map -->
       <div class="map-wrap">
         <iframe
           id="schoolMap"
@@ -304,10 +354,11 @@
     </div>
   </section>
 
+  <!-- Footer -->
   <footer>
     <div class="foot-inner">
       <div class="foot-brand">
-        <img src="/logo.png" alt="BSDLVIC Logo" />
+        <img src="/logo.png" alt="BSDLVIC Logo" onerror="this.onerror=null;this.src='https://placehold.co/72x72/0b69b8/ffffff?text=BSDLV';" />
         <strong>B.S.D.L.V.I.C.</strong>
         <span>• EDUCATION IS POWERFUL WEAPON</span>
       </div>
@@ -316,114 +367,54 @@
         <a href="tel:+919198737790">Call: 9198737790</a>
         <a href="https://wa.me/918960272824" target="_blank" rel="noopener">WhatsApp: 8960272824</a>
         <a href="https://play.google.com/store/apps/details?id=simption.bsdlvic&pcampaignid=web_share" target="_blank" rel="noopener">Mobile App</a>
-        <a href="/faculty.html">Certificate</a>
+        <a href="/faculty.html" data-preview-page="Certificate Form (/faculty.html)">Certificate</a>
       </div>
     </div>
   </footer>
 
+  <!-- Interactive Scripts (Modal, Mobile Menu & Preview Form Handler) -->
   <script>
     const erpModal = document.getElementById("erpModal");
-    document.querySelectorAll("[data-open-erp]").forEach((b) => b.addEventListener("click", () => erpModal.classList.add("open")));
-    document.getElementById("closeErpModal").addEventListener("click", () => erpModal.classList.remove("open"));
-    erpModal.addEventListener("click", (e) => { if (e.target === erpModal) erpModal.classList.remove("open"); });
+    document.querySelectorAll("[data-open-erp]").forEach((b) => {
+      b.addEventListener("click", () => erpModal.classList.add("open"));
+    });
+    document.getElementById("closeErpModal").addEventListener("click", () => {
+      erpModal.classList.remove("open");
+    });
+    erpModal.addEventListener("click", (e) => {
+      if (e.target === erpModal) erpModal.classList.remove("open");
+    });
+
+    // Prevent Canvas error for multi-page links in single-file preview
+    const pagePreviewModal = document.getElementById("pagePreviewModal");
+    const pagePreviewTitle = document.getElementById("pagePreviewTitle");
+    const closePagePreview = () => pagePreviewModal.classList.remove("open");
+    document.getElementById("closePagePreview").addEventListener("click", closePagePreview);
+    document.getElementById("okPagePreview").addEventListener("click", closePagePreview);
+    pagePreviewModal.addEventListener("click", (e) => {
+      if (e.target === pagePreviewModal) closePagePreview();
+    });
+    document.querySelectorAll("[data-preview-page]").forEach((link) => {
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        pagePreviewTitle.textContent = link.getAttribute("data-preview-page");
+        pagePreviewModal.classList.add("open");
+      });
+    });
 
     const menuToggle = document.getElementById("menuToggle");
     const mainNav = document.getElementById("mainNav");
     menuToggle.addEventListener("click", () => mainNav.classList.toggle("open"));
-    mainNav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => mainNav.classList.remove("open")));
-  </script>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-    import { getFirestore, collection, query, orderBy, limit, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyBcXBzkm819Bezx6uX4zW_GATx0Xqqzva4",
-      authDomain: "bsdlvic-portal.firebaseapp.com",
-      projectId: "bsdlvic-portal",
-      storageBucket: "bsdlvic-portal.firebasestorage.app",
-      messagingSenderId: "865936318782",
-      appId: "1:865936318782:web:e8bd3783968c97f0eccc6f",
-      measurementId: "G-BXMKFKWRBY"
-    };
-    const db = getFirestore(initializeApp(firebaseConfig));
-
-    const esc = (s) => String(s || "").replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-
-    function getTodayKeys() {
-      const d = new Date();
-      const mm = String(d.getMonth() + 1).padStart(2, "0");
-      const dd = String(d.getDate()).padStart(2, "0");
-      return new Set([`${mm}-${dd}`, `${dd}-${mm}`]);
-    }
-
-    function normalizeDateKey(val) {
-      const raw = String(val || "").trim();
-      const m = raw.match(/(\d{1,2})[-/](\d{1,2})(?:[-/](\d{2,4}))?/);
-      if (!m) return raw.slice(-5);
-      return `${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}`;
-    }
-
-    function parseCsv(text) {
-      const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-      if (lines.length < 2) return [];
-      const h = lines[0].split(",").map((x) => x.trim().toLowerCase());
-      const iN = h.indexOf("name"), iC = h.indexOf("class"), iD = h.indexOf("dob_mmdd"), iW = h.indexOf("wish");
-      return lines.slice(1).map((line) => {
-        const c = line.split(",").map((x) => x.trim());
-        return { name: c[iN] || "", class: c[iC] || "", dob_mmdd: (c[iD] || "").slice(-5), wish: c[iW] || "Happy Birthday!" };
-      }).filter((r) => r.name && r.dob_mmdd);
-    }
-
-    async function loadBirthdays() {
-      const rows = [];
-      try { const r = await fetch("/birthdays.csv", { cache: "no-store" }); if (r.ok) rows.push(...parseCsv(await r.text())); } catch (_) {}
-      try { const s = await getDocs(collection(db, "birthdays")); s.forEach((d) => rows.push(d.data())); } catch (_) {}
-      const todayKeys = getTodayKeys();
-      const matches = rows.filter((r) => {
-        const key = normalizeDateKey(r.dob_mmdd || r.dob || "");
-        const rev = key.split("-").reverse().join("-");
-        return todayKeys.has(key) || todayKeys.has(rev);
-      });
-      if (!matches.length) return;
-      document.getElementById("today-birthdays").innerHTML = matches.map((m) =>
-        `<div class="bday-chip">🎂 ${esc(m.name)} (${esc(m.class)}) — ${esc(m.wish || "Happy Birthday!")}</div>`
-      ).join("");
-      document.getElementById("birthdays-section").style.display = "block";
-    }
-
-    async function loadNoticesAndGallery() {
-      const nSnap = await getDocs(query(collection(db, "notices"), orderBy("createdAt", "desc"), limit(10)));
-      const notices = nSnap.docs.map((d) => d.data()).filter((n) => !n.type || n.type === "notice");
-      document.getElementById("live-notices").innerHTML = notices.length
-        ? notices.map((n) => `<div class="notice-item"><strong>${esc(n.title)}</strong> <span>(${esc(n.date || "")})</span><p>${esc(n.description || "")}</p></div>`).join("")
-        : '<div class="notice-item"><p>No notices available.</p></div>';
-
-      const gSnap = await getDocs(query(collection(db, "gallery"), orderBy("createdAt", "desc"), limit(12)));
-      const photos = gSnap.docs.map((d) => d.data()).filter((g) => Boolean(g.imageUrl));
-      document.getElementById("live-gallery").innerHTML = photos.length
-        ? photos.map((g) => `<figure class="gallery-item"><img src="${esc(g.imageUrl)}" alt="${esc(g.caption || "Gallery")}" loading="lazy" /><figcaption>${esc(g.caption || "")}</figcaption></figure>`).join("")
-        : '<div class="notice-item"><p>No gallery photos uploaded.</p></div>';
-    }
-
-    document.getElementById("homeEnquiryForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const st = document.getElementById("hStatus");
-      st.textContent = "Submitting...";
-      try {
-        await addDoc(collection(db, "enquiries"), {
-          studentName: hName.value.trim(), phone: hPhone.value.trim(), studentClass: hClass.value,
-          message: hNote.value.trim(), createdAt: serverTimestamp()
-        });
-        e.target.reset();
-        st.textContent = "Enquiry submitted!";
-      } catch (err) { st.textContent = "Error: " + err.message; }
+    mainNav.querySelectorAll("a").forEach((a) => {
+      a.addEventListener("click", () => mainNav.classList.remove("open"));
     });
 
-    loadBirthdays();
-    loadNoticesAndGallery().catch(() => {
-      document.getElementById("live-notices").innerHTML = '<div class="notice-item"><p>Unable to load notices.</p></div>';
-      document.getElementById("live-gallery").innerHTML = '<div class="notice-item"><p>Unable to load gallery.</p></div>';
+    // Preview-safe form handler
+    document.getElementById("homeEnquiryForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("hName").value.trim();
+      document.getElementById("hStatus").textContent = "Preview: Enquiry received for " + name + " (connects to Firebase on live site).";
+      e.target.reset();
     });
   </script>
 </body>
