@@ -94,11 +94,37 @@
     .prog-track { height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 8px 0; }
     .prog-fill { height: 100%; background: var(--blue); transition: width 0.25s; }
 
-    /* Active CBT Exam */
+    /* Exam-Wise Results Accordion / Folder View */
+    .exam-group-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .exam-group-card { border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; background: #fff; overflow: hidden; }
+    .exam-group-header {
+      width: 100%; border: none; background: #f8fafc; padding: 14px 16px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      cursor: pointer; text-align: left; transition: background 0.15s;
+    }
+    .exam-group-header:hover { background: #eff6ff; }
+    .exam-group-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 800; font-size: 15px; color: var(--navy); }
+    .exam-group-stats { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+    .exam-group-body { padding: 0 14px 14px; border-top: 1px solid var(--border); background: #fff; }
+    .exam-group-body.collapsed { display: none; }
+    .chevron-icon { font-size: 12px; font-weight: 900; color: var(--navy); }
+
+    /* Active CBT Exam + Question Palette */
     .exam-screen { max-width: 780px; margin: 0 auto; padding: 10px; }
-    .exam-topbar { display: flex; align-items: center; justify-content: space-between; background: #fff; padding: 10px 14px; border-radius: 12px; margin-bottom: 10px; gap: 8px; }
+    .exam-topbar { display: flex; align-items: center; justify-content: space-between; background: #fff; padding: 10px 14px; border-radius: 12px; margin-bottom: 10px; gap: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
     .timer-pill { background: #fee2e2; color: var(--red); padding: 6px 12px; border-radius: 999px; font-weight: 800; font-size: 15px; }
-    .q-card { background: #fff; border-radius: 14px; padding: 14px; }
+    .palette-card { background: #fff; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+    .palette-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; font-size: 12px; font-weight: 700; }
+    .palette-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pal-btn {
+      width: 34px; height: 34px; border-radius: 8px; font-size: 12px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      border: 1.5px solid #f59e0b; background: #fffbeb; color: #92400e; transition: 0.15s;
+    }
+    .pal-btn.answered { border-color: var(--green); background: #dcfce7; color: #166534; }
+    .pal-btn.current { border-color: var(--navy); background: var(--navy); color: #fff; box-shadow: 0 0 0 2px rgba(10,34,64,0.2); }
+
+    .q-card { background: #fff; border-radius: 14px; padding: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
     .q-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; font-weight: 700; }
     .q-text { font-size: 16px; font-weight: 700; line-height: 1.4; margin-bottom: 12px; }
     .opt-btn { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 11px 12px; margin-bottom: 8px; border: 2px solid var(--border); border-radius: 10px; background: #fff; font-size: 14px; cursor: pointer; }
@@ -201,6 +227,21 @@
         <button class="btn btn-green btn-sm" onclick="askSubmitExam()">Submit Exam</button>
       </div>
     </div>
+
+    <!-- Compact Question Palette / Navigator Strip -->
+    <div class="palette-card">
+      <div class="palette-header">
+        <span id="paletteSummary" style="color:var(--navy);">Answered: 0/0 | Skipped/Pending: 0</span>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="badge badge-green">Answered</span>
+          <span class="badge badge-amber">Skipped/Pending</span>
+          <span class="badge badge-blue">Current</span>
+          <button type="button" class="btn btn-outline btn-sm" id="nextSkippedBtn" onclick="jumpToNextSkipped()">Next Skipped →</button>
+        </div>
+      </div>
+      <div class="palette-grid" id="questionPalette"></div>
+    </div>
+
     <div class="q-card">
       <div class="q-meta"><span class="badge badge-blue" id="qCounter">Question 1 of 1</span><span id="qMarks">1 Mark</span></div>
       <div class="q-text" id="qText"></div>
@@ -345,6 +386,7 @@
 
       <!-- Tab 3: Results & Reset -->
       <div id="adminSectionResults" class="hidden">
+        <!-- Live Exam Progression stays at the top in its exact position -->
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
             <h2 style="margin:0;">Live Exam Progression</h2>
@@ -353,16 +395,19 @@
           <div class="live-grid" id="liveProgressionGrid"><div style="color:var(--muted); font-size:13px;">No student is currently taking an exam.</div></div>
         </div>
 
+        <!-- Exam-Wise Submitted Results & Reset -->
         <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-            <h2 style="margin:0;">Submitted Results & Reset</h2>
-            <button class="btn btn-outline btn-sm" onclick="forceRefreshResults()">Refresh Results</button>
+          <div class="exam-group-toolbar">
+            <h2 style="margin:0;">Submitted Results & Reset (Exam-Wise)</h2>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <input type="text" id="resultExamSearch" placeholder="Search exam, class, or student..." oninput="renderAdminDashboard()" style="width:220px; padding:6px 10px; font-size:13px;" />
+              <button type="button" class="btn btn-outline btn-sm" onclick="setAllResultGroupsExpanded(true)">Expand All</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="setAllResultGroupsExpanded(false)">Back to All Exams</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="forceRefreshResults()">Refresh Results</button>
+            </div>
           </div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Rank</th><th>Student</th><th>Class</th><th>Exam</th><th>Score</th><th>%</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
-              <tbody id="adminResultsBody"></tbody>
-            </table>
+          <div id="adminResultsExamGroups">
+            <div style="color:var(--muted); font-size:13px;">No results submitted yet.</div>
           </div>
         </div>
       </div>
@@ -443,6 +488,18 @@
     </div>
   </div>
 
+  <!-- Confirm Modal (replaces browser confirm()) -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal" style="max-width:420px; text-align:center;">
+      <h3 style="margin-bottom:8px;">Please Confirm</h3>
+      <p id="confirmModalMsg" style="font-size:14px; color:#334155; margin-bottom:18px;"></p>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button type="button" class="btn btn-outline" id="confirmCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-green" id="confirmOkBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -472,6 +529,36 @@
     let currentQIndex = 0, examTimerId = null, secondsLeft = 0, currentReviewResult = null, scheduleRefreshTimer = null;
     let trustedClockCache = { now: Date.now(), clockTampered: false, fetchedAt: 0 };
     let editingExamId = null, editingQuestions = [];
+    let expandedResultExamKeys = new Set();
+    let hasInitializedResultGroups = false;
+    let lastInteractionMs = 0;
+
+    function isDoubleTapGuarded(windowMs = 350) {
+      const now = Date.now();
+      if (now - lastInteractionMs < windowMs) return true;
+      lastInteractionMs = now;
+      return false;
+    }
+
+    function askConfirm(message) {
+      return new Promise(resolve => {
+        const modal = document.getElementById('confirmModal');
+        const msgEl = document.getElementById('confirmModalMsg');
+        const okBtn = document.getElementById('confirmOkBtn');
+        const cancelBtn = document.getElementById('confirmCancelBtn');
+        msgEl.textContent = message;
+        modal.classList.add('open');
+
+        const cleanup = (result) => {
+          modal.classList.remove('open');
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          resolve(result);
+        };
+        okBtn.onclick = () => cleanup(true);
+        cancelBtn.onclick = () => cleanup(false);
+      });
+    }
 
     function saveResetIds() {
       localStorage.setItem(RESET_KEY, JSON.stringify(Array.from(resetResultIds)));
@@ -564,6 +651,7 @@
     function computeExamRanks() {
       const groups = new Map();
       (state.results || []).forEach(r => {
+        if (!r || resetResultIds.has(r.id)) return;
         const key = r.examId || r.examTitle || 'default';
         if (!groups.has(key)) groups.set(key, []);
         groups.get(key).push(r);
@@ -645,6 +733,8 @@
     }
 
     async function resetStudentBrowserCache() {
+      const ok = await askConfirm('Reset browser cache for this portal? Fresh data will load from server.');
+      if (!ok) return;
       ['bsdlv_students', 'bsdlv_exams', 'bsdlv_results', 'bsdlv_live', RESET_KEY].forEach(k => localStorage.removeItem(k));
       resetResultIds = new Set();
       state.results = [];
@@ -854,6 +944,7 @@
         shuffledOpts: shuffle([{ orig: 'A', text: q.optionA }, { orig: 'B', text: q.optionB }, { orig: 'C', text: q.optionC }, { orig: 'D', text: q.optionD }])
       }));
       userAnswers = {}; currentQIndex = 0; secondsLeft = exam.duration * 60;
+      lastInteractionMs = 0;
       document.getElementById('topNavbar').classList.add('hidden');
       document.getElementById('studentView').classList.add('hidden');
       document.getElementById('examScreen').classList.remove('hidden');
@@ -861,6 +952,7 @@
       document.getElementById('activeExamStu').textContent = `${currentStudent.name} (${currentStudent.cls})`;
       if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
       updateLiveSession('Active');
+      renderPalette();
       renderCurrentQuestion();
       updateTimerDisplay();
       examTimerId = setInterval(() => {
@@ -876,6 +968,51 @@
       document.getElementById('examTimer').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
     }
 
+    function getSkippedIndices() {
+      const skipped = [];
+      for (let i = 0; i < examQuestions.length; i++) {
+        if (!userAnswers[i]) skipped.push(i);
+      }
+      return skipped;
+    }
+
+    function renderPalette() {
+      const total = examQuestions.length;
+      const answered = Object.keys(userAnswers).length;
+      const pending = Math.max(0, total - answered);
+      document.getElementById('paletteSummary').textContent = `Answered: ${answered}/${total} | Skipped/Pending: ${pending}`;
+
+      const nextBtn = document.getElementById('nextSkippedBtn');
+      if (nextBtn) nextBtn.disabled = pending === 0;
+
+      const palette = document.getElementById('questionPalette');
+      palette.innerHTML = examQuestions.map((_, i) => {
+        const isAns = Boolean(userAnswers[i]);
+        const isCurr = i === currentQIndex;
+        const cls = ['pal-btn'];
+        if (isAns) cls.push('answered');
+        if (isCurr) cls.push('current');
+        return `<button type="button" class="${cls.join(' ')}" onclick="jumpToQuestion(${i})" title="Question ${i + 1}${isAns ? ' (Answered)' : ' (Pending)'}">${i + 1}</button>`;
+      }).join('');
+    }
+
+    function jumpToQuestion(idx) {
+      if (idx < 0 || idx >= examQuestions.length) return;
+      currentQIndex = idx;
+      updateLiveSession('Active');
+      renderPalette();
+      renderCurrentQuestion();
+    }
+
+    function jumpToNextSkipped() {
+      if (isDoubleTapGuarded(300)) return;
+      const skipped = getSkippedIndices();
+      if (!skipped.length) return showToast('All questions answered!');
+      const afterCurr = skipped.find(i => i > currentQIndex);
+      const target = afterCurr !== undefined ? afterCurr : skipped[0];
+      jumpToQuestion(target);
+    }
+
     function renderCurrentQuestion() {
       const q = examQuestions[currentQIndex];
       document.getElementById('qCounter').textContent = `Question ${currentQIndex + 1} of ${examQuestions.length}`;
@@ -883,18 +1020,58 @@
       document.getElementById('qText').textContent = q.question;
       const letters = ['A', 'B', 'C', 'D'], selected = userAnswers[currentQIndex];
       document.getElementById('qOptions').innerHTML = q.shuffledOpts.map((o, idx) => `
-        <button class="opt-btn ${selected === o.orig ? 'selected' : ''}" onclick="selectOption('${o.orig}')">
+        <button type="button" class="opt-btn ${selected === o.orig ? 'selected' : ''}" onclick="selectOption('${o.orig}')">
           <span class="opt-letter">${letters[idx]}</span><span>${escapeHtml(o.text)}</span>
         </button>
       `).join('');
       document.getElementById('nextBtn').textContent = (currentQIndex === examQuestions.length - 1) ? 'Submit Exam ✓' : 'Save & Next →';
     }
 
-    function selectOption(orig) { userAnswers[currentQIndex] = orig; updateLiveSession('Active'); renderCurrentQuestion(); }
-    function clearOption() { delete userAnswers[currentQIndex]; updateLiveSession('Active'); renderCurrentQuestion(); }
-    function prevQuestion() { if (currentQIndex > 0) { currentQIndex--; updateLiveSession('Active'); renderCurrentQuestion(); } }
-    function nextQuestion() { if (currentQIndex < examQuestions.length - 1) { currentQIndex++; updateLiveSession('Active'); renderCurrentQuestion(); } else askSubmitExam(); }
-    function askSubmitExam() { finalizeExam(false, 'Submitted'); }
+    function selectOption(orig) {
+      userAnswers[currentQIndex] = orig;
+      updateLiveSession('Active');
+      renderPalette();
+      renderCurrentQuestion();
+    }
+
+    function clearOption() {
+      if (isDoubleTapGuarded(300)) return;
+      delete userAnswers[currentQIndex];
+      updateLiveSession('Active');
+      renderPalette();
+      renderCurrentQuestion();
+    }
+
+    function prevQuestion() {
+      if (isDoubleTapGuarded(350)) return;
+      if (currentQIndex > 0) {
+        currentQIndex--;
+        updateLiveSession('Active');
+        renderPalette();
+        renderCurrentQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (isDoubleTapGuarded(350)) return;
+      if (currentQIndex < examQuestions.length - 1) {
+        currentQIndex++;
+        updateLiveSession('Active');
+        renderPalette();
+        renderCurrentQuestion();
+      } else {
+        askSubmitExam();
+      }
+    }
+
+    async function askSubmitExam() {
+      const pending = examQuestions.length - Object.keys(userAnswers).length;
+      const msg = pending > 0
+        ? `${pending} question(s) still skipped/pending. Submit exam now?`
+        : 'Submit exam now?';
+      const ok = await askConfirm(msg);
+      if (ok) finalizeExam(false, 'Submitted');
+    }
 
     function finalizeExam(isAuto, reason) {
       if (!activeExam) return;
@@ -1091,7 +1268,9 @@
       showToast('Exam updated!');
     }
 
-    function deleteExam(id) {
+    async function deleteExam(id) {
+      const ok = await askConfirm('Delete this exam?');
+      if (!ok) return;
       state.exams = state.exams.filter(e => e.id !== id);
       syncSave('exams');
       renderAdminDashboard();
@@ -1179,7 +1358,9 @@
       syncSave('students'); renderAdminDashboard();
       showToast(d ? `Access renewed for ${d} days` : 'Set to Unlimited');
     }
-    function hardDeleteStudent(idx) {
+    async function hardDeleteStudent(idx) {
+      const ok = await askConfirm('Hard delete this student record permanently?');
+      if (!ok) return;
       const removed = state.students[idx];
       state.students.splice(idx, 1);
       if (removed && removed.id) {
@@ -1192,12 +1373,17 @@
       }
       syncSave('students'); renderAdminDashboard(); showToast('Student hard deleted');
     }
-    function cleanBlankStudents() {
+    async function cleanBlankStudents() {
+      const ok = await askConfirm('Remove all students with missing ID or Class?');
+      if (!ok) return;
       state.students = state.students.filter(s => s && String(s.id || '').trim() && String(s.cls || '').trim() && String(s.name || '').trim());
       syncSave('students'); renderAdminDashboard(); showToast('Blank student records cleaned');
     }
     async function resetStudentAttempt(studentId, examId = null) {
       if (!studentId) return;
+      const msg = examId ? 'Reset this exam attempt for the student?' : 'Reset ALL exam attempts for this student?';
+      const ok = await askConfirm(msg);
+      if (!ok) return;
       const sid = String(studentId).toLowerCase();
       const removed = state.results.filter(r => {
         const matchStu = String(r.studentId || '').toLowerCase() === sid;
@@ -1222,6 +1408,69 @@
       renderAdminDashboard();
       if (currentStudent && String(currentStudent.id).toLowerCase() === sid) renderStudentDashboard();
       showToast('Attempt reset! Student can start again after refresh.');
+    }
+
+    function buildExamResultGroups() {
+      const visibleResults = state.results.filter(r => r && !resetResultIds.has(r.id));
+      const groupMap = new Map();
+
+      visibleResults.forEach(r => {
+        const key = String(r.examId || r.examTitle || 'unknown_exam');
+        if (!groupMap.has(key)) {
+          const examMeta = state.exams.find(e => e.id === r.examId);
+          groupMap.set(key, {
+            key,
+            examId: r.examId || key,
+            examTitle: (examMeta && examMeta.title) || r.examTitle || 'Untitled Exam',
+            cls: (examMeta && examMeta.cls) || r.cls || '-',
+            items: []
+          });
+        }
+        groupMap.get(key).items.push(r);
+      });
+
+      const query = String(document.getElementById('resultExamSearch')?.value || '').trim().toLowerCase();
+      return Array.from(groupMap.values())
+        .filter(g => {
+          if (!query) return true;
+          const matchesExam = String(g.examTitle || '').toLowerCase().includes(query) || String(g.cls || '').toLowerCase().includes(query);
+          const matchesStudent = g.items.some(r => String(r.studentName || r.studentId || '').toLowerCase().includes(query));
+          return matchesExam || matchesStudent;
+        })
+        .sort((a, b) => {
+          const latestA = Math.max(...a.items.map(x => x.submittedAt || 0));
+          const latestB = Math.max(...b.items.map(x => x.submittedAt || 0));
+          return latestB - latestA;
+        })
+        .map(g => {
+          const sortedItems = g.items.slice().sort((a, b) => {
+            const scoreDiff = (Number(b.score) || 0) - (Number(a.score) || 0);
+            if (scoreDiff !== 0) return scoreDiff;
+            return (a.submittedAt || 0) - (b.submittedAt || 0);
+          });
+          const attemptCount = sortedItems.length;
+          const avgPct = attemptCount
+            ? Math.round(sortedItems.reduce((sum, r) => sum + (Number(r.percentage) || 0), 0) / attemptCount)
+            : 0;
+          const topItem = sortedItems[0];
+          const topScoreText = topItem ? `${topItem.score}/${topItem.totalMarks}` : '-';
+          return { ...g, items: sortedItems, attemptCount, avgPct, topScoreText };
+        });
+    }
+
+    function toggleResultExamGroup(key) {
+      if (expandedResultExamKeys.has(key)) expandedResultExamKeys.delete(key);
+      else expandedResultExamKeys.add(key);
+      hasInitializedResultGroups = true;
+      renderAdminDashboard();
+    }
+
+    function setAllResultGroupsExpanded(expand) {
+      const groups = buildExamResultGroups();
+      expandedResultExamKeys = new Set();
+      if (expand) groups.forEach(g => expandedResultExamKeys.add(g.key));
+      hasInitializedResultGroups = true;
+      renderAdminDashboard();
     }
 
     function renderAdminDashboard() {
@@ -1270,21 +1519,65 @@
       }).join('') : '<div style="color:var(--muted); font-size:13px;">No student is currently taking an exam.</div>';
 
       const rankMap = computeExamRanks();
-      const sortedRes = state.results.filter(r => !resetResultIds.has(r.id)).slice().sort((a,b) => (b.submittedAt||0) - (a.submittedAt||0));
-      document.getElementById('adminResultsBody').innerHTML = sortedRes.length ? sortedRes.map(r => {
-        const rk = rankMap.get(r.id) || { rank: '-', total: '-' };
-        return `<tr>
-          <td><span class="badge badge-gold">Rank #${rk.rank}</span></td>
-          <td><b>${escapeHtml(r.studentName || r.studentId)}</b></td><td>${escapeHtml(r.cls || '-')}</td><td>${escapeHtml(r.examTitle || '-')}</td>
-          <td><b>${r.score}/${r.totalMarks}</b></td><td>${r.percentage}%</td>
-          <td><span class="badge ${String(r.status).includes('Auto') ? 'badge-red' : 'badge-green'}">${escapeHtml(r.status || 'Submitted')}</span></td>
-          <td style="font-size:12px;">${new Date(r.submittedAt || Date.now()).toLocaleString()}</td>
-          <td style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn btn-outline btn-sm" onclick="viewResultById('${r.id}')">View Answers</button>
-            <button class="btn btn-outline btn-sm" style="color:var(--red);" onclick="resetStudentAttempt('${escapeHtml(r.studentId || '')}', '${escapeHtml(r.examId || '')}')">Reset</button>
-          </td>
-        </tr>`;
-      }).join('') : '<tr><td colspan="9" style="color:var(--muted);">No results submitted yet.</td></tr>';
+      const groups = buildExamResultGroups();
+      const container = document.getElementById('adminResultsExamGroups');
+
+      if (!hasInitializedResultGroups && groups.length > 0) {
+        expandedResultExamKeys.add(groups[0].key);
+        hasInitializedResultGroups = true;
+      }
+
+      if (!groups.length) {
+        container.innerHTML = '<div style="color:var(--muted); font-size:13px;">No results submitted yet.</div>';
+      } else {
+        container.innerHTML = groups.map(g => {
+          const isOpen = expandedResultExamKeys.has(g.key);
+          const rowsHtml = g.items.map(r => {
+            const rk = rankMap.get(r.id) || { rank: '-', total: '-' };
+            return `<tr>
+              <td><span class="badge badge-gold">Rank #${rk.rank}</span></td>
+              <td><b>${escapeHtml(r.studentName || r.studentId)}</b></td>
+              <td>${escapeHtml(r.cls || '-')}</td>
+              <td><b>${r.score}/${r.totalMarks}</b></td>
+              <td>${r.percentage}%</td>
+              <td><span class="badge ${String(r.status).includes('Auto') ? 'badge-red' : 'badge-green'}">${escapeHtml(r.status || 'Submitted')}</span></td>
+              <td style="font-size:12px;">${new Date(r.submittedAt || Date.now()).toLocaleString()}</td>
+              <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-outline btn-sm" onclick="viewResultById('${r.id}')">View Answers</button>
+                <button class="btn btn-outline btn-sm" style="color:var(--red);" onclick="resetStudentAttempt('${escapeHtml(r.studentId || '')}', '${escapeHtml(r.examId || '')}')">Reset</button>
+              </td>
+            </tr>`;
+          }).join('');
+
+          return `
+            <div class="exam-group-card">
+              <button type="button" class="exam-group-header" onclick="toggleResultExamGroup('${escapeHtml(g.key)}')">
+                <div class="exam-group-title">
+                  <span class="chevron-icon">${isOpen ? '▼' : '▶'}</span>
+                  <span>${escapeHtml(g.examTitle)}</span>
+                  <span class="badge badge-blue">${escapeHtml(g.cls)}</span>
+                </div>
+                <div class="exam-group-stats">
+                  <span class="badge badge-green">${g.attemptCount} Submissions</span>
+                  <span>Avg: <b>${g.avgPct}%</b></span>
+                  <span>Top: <b>${escapeHtml(g.topScoreText)}</b></span>
+                  <span class="badge badge-amber">${isOpen ? 'Hide Results' : 'View Results'}</span>
+                </div>
+              </button>
+              <div class="exam-group-body ${isOpen ? '' : 'collapsed'}">
+                <div class="table-wrap" style="margin-top:10px;">
+                  <table>
+                    <thead>
+                      <tr><th>Rank</th><th>Student</th><th>Class</th><th>Score</th><th>%</th><th>Status</th><th>Date</th><th>Action</th></tr>
+                    </thead>
+                    <tbody>${rowsHtml}</tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
     }
 
     function viewResultById(id) {
