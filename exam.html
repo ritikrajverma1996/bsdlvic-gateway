@@ -62,8 +62,8 @@
     .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
     .upload-box { border: 2px dashed #cbd5e1; border-radius: 12px; padding: 16px; background: #f8fafc; margin-bottom: 12px; }
     .draft-preview { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; padding: 12px; margin: 12px 0; }
-    .q-preview-list { max-height: 200px; overflow-y: auto; margin-top: 8px; font-size: 13px; }
-    .q-preview-item { padding: 6px 8px; border-bottom: 1px solid #e0f2fe; display: flex; justify-content: space-between; gap: 8px; }
+    .q-preview-list { max-height: 220px; overflow-y: auto; margin-top: 8px; font-size: 13px; }
+    .q-preview-item { padding: 6px 8px; border-bottom: 1px solid #e0f2fe; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
     .live-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
     .live-box { border: 1px solid #bfdbfe; background: #f8fafc; border-radius: 12px; padding: 12px; }
     .prog-track { height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 8px 0; }
@@ -81,7 +81,7 @@
     .exam-actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.65); display: none; align-items: center; justify-content: center; z-index: 999; padding: 14px; }
     .modal-backdrop.open { display: flex; }
-    .modal { background: #fff; border-radius: 14px; max-width: 720px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 20px; }
+    .modal { background: #fff; border-radius: 14px; max-width: 780px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 20px; }
     .ans-item { padding: 12px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 10px; }
     .ans-correct { border-left: 4px solid var(--green); background: #f0fdf4; }
     .ans-wrong { border-left: 4px solid var(--red); background: #fef2f2; }
@@ -326,6 +326,55 @@
     </div>
   </main>
 
+  <!-- EDIT EXAM MODAL -->
+  <div class="modal-backdrop" id="editExamModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px;">
+        <h2 style="margin:0;">Edit Exam</h2>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('editExamModal')">Close</button>
+      </div>
+      <div class="grid grid-3" style="margin-bottom:12px;">
+        <div><label>Exam Title *</label><input type="text" id="editExamTitle" /></div>
+        <div><label>Class *</label><select id="editExamClass"></select></div>
+        <div><label>Duration (Min) *</label><input type="number" id="editExamDuration" min="1" /></div>
+      </div>
+      <div class="grid grid-2" style="margin-bottom:14px;">
+        <div><label>Start Date & Time</label><input type="datetime-local" id="editExamStart" /></div>
+        <div><label>End Date & Time</label><input type="datetime-local" id="editExamEnd" /></div>
+      </div>
+
+      <div class="draft-preview">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <strong style="color:var(--navy); font-size:14px;">Exam Questions: <span id="editQCount">0</span></strong>
+          <label class="btn btn-outline btn-sm" style="margin:0; cursor:pointer;">
+            + Append Excel/CSV <input type="file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="appendExcelToEditExam(event)" />
+          </label>
+        </div>
+        <div class="grid grid-2" style="margin-bottom:8px;">
+          <input type="text" id="editMQText" placeholder="New Question Text" />
+          <input type="number" id="editMMarks" placeholder="Marks" value="1" min="1" />
+          <input type="text" id="editMOptA" placeholder="Option A" />
+          <input type="text" id="editMOptB" placeholder="Option B" />
+          <input type="text" id="editMOptC" placeholder="Option C" />
+          <input type="text" id="editMOptD" placeholder="Option D" />
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
+          <select id="editMCorrect" style="width:120px;">
+            <option value="A">Ans: A</option><option value="B">Ans: B</option>
+            <option value="C">Ans: C</option><option value="D">Ans: D</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="addQuestionToEditExam()">+ Add to Exam</button>
+        </div>
+        <div class="q-preview-list" id="editQList"></div>
+      </div>
+
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+        <button class="btn btn-outline" onclick="closeModal('editExamModal')">Cancel</button>
+        <button class="btn btn-green" onclick="saveEditedExam()">Save Exam Changes</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="regSuccessModal">
     <div class="modal" style="max-width:420px; text-align:center;">
       <h2 style="color:var(--green); margin-bottom:8px;">Registration Successful!</h2>
@@ -369,9 +418,10 @@
     let activeExam = null, activeSessionId = null, examQuestions = [], userAnswers = {};
     let currentQIndex = 0, examTimerId = null, secondsLeft = 0, currentReviewResult = null, scheduleRefreshTimer = null;
     let trustedClockCache = { now: Date.now(), clockTampered: false, fetchedAt: 0 };
+    let editingExamId = null, editingQuestions = [];
 
     function populateClasses() {
-      ['regClass', 'examClass', 'aStuClass'].forEach(id => {
+      ['regClass', 'examClass', 'aStuClass', 'editExamClass'].forEach(id => {
         const el = document.getElementById(id); if (!el) return;
         el.innerHTML = '';
         for (let i = 1; i <= 12; i++) {
@@ -446,8 +496,7 @@
       if (!stu.validUntil) return { allowed: true, code: 'unlimited', label: 'Unlimited' };
       const diff = Number(stu.validUntil) - nowMs;
       if (diff <= 0) return { allowed: false, code: 'expired', label: 'Expired' };
-      const daysLeft = Math.ceil(diff / 86400000);
-      return { allowed: true, code: 'active', label: `${daysLeft}d left` };
+      return { allowed: true, code: 'active', label: `${Math.ceil(diff / 86400000)}d left` };
     }
 
     function computeExamRanks() {
@@ -767,22 +816,29 @@
       XLSX.writeFile(wb, 'sample_mcq_template.xlsx');
     }
 
+    function parseSheetQuestions(rows) {
+      const out = [];
+      (rows || []).forEach(r => {
+        const q = String(r.question || r.Question || '').trim(); if (!q) return;
+        const ans = String(r.correctAnswer || r.CorrectAnswer || 'A').trim().toUpperCase();
+        out.push({
+          question: q, optionA: String(r.optionA || r.A || '').trim(), optionB: String(r.optionB || r.B || '').trim(),
+          optionC: String(r.optionC || r.C || '').trim(), optionD: String(r.optionD || r.D || '').trim(),
+          correctAnswer: ['A','B','C','D'].includes(ans) ? ans : 'A', marks: Number(r.marks || 1) || 1
+        });
+      });
+      return out;
+    }
+
     function handleExcelUpload(event) {
       const file = event.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = e => {
         const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
         const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-        rows.forEach(r => {
-          const q = String(r.question || r.Question || '').trim(); if (!q) return;
-          const ans = String(r.correctAnswer || r.CorrectAnswer || 'A').trim().toUpperCase();
-          draftQuestions.push({
-            question: q, optionA: String(r.optionA || r.A || '').trim(), optionB: String(r.optionB || r.B || '').trim(),
-            optionC: String(r.optionC || r.C || '').trim(), optionD: String(r.optionD || r.D || '').trim(),
-            correctAnswer: ['A','B','C','D'].includes(ans) ? ans : 'A', marks: Number(r.marks || 1) || 1
-          });
-        });
-        renderDraftPool(); showToast(`Loaded ${rows.length} questions`);
+        const parsed = parseSheetQuestions(rows);
+        draftQuestions.push(...parsed);
+        renderDraftPool(); showToast(`Loaded ${parsed.length} questions`);
       };
       reader.readAsArrayBuffer(file);
     }
@@ -821,6 +877,84 @@
       syncSave('exams');
       clearDraftQuestions(); document.getElementById('examTitle').value = ''; document.getElementById('randomPickCount').value = '';
       renderAdminDashboard(); showToast('Exam published!');
+    }
+
+    function openEditExamModal(id) {
+      const exam = state.exams.find(e => e.id === id);
+      if (!exam) return;
+      editingExamId = id;
+      editingQuestions = (exam.questions || []).map(q => ({ ...q }));
+      document.getElementById('editExamTitle').value = exam.title || '';
+      document.getElementById('editExamClass').value = exam.cls || 'Class 10';
+      document.getElementById('editExamDuration').value = exam.duration || 15;
+      document.getElementById('editExamStart').value = exam.startTime || '';
+      document.getElementById('editExamEnd').value = exam.endTime || '';
+      renderEditExamQuestions();
+      openModal('editExamModal');
+    }
+
+    function renderEditExamQuestions() {
+      document.getElementById('editQCount').textContent = editingQuestions.length;
+      const list = document.getElementById('editQList');
+      list.innerHTML = editingQuestions.length ? editingQuestions.map((q, i) => `
+        <div class="q-preview-item">
+          <span><b>${i+1}.</b> ${escapeHtml(q.question)} <span class="badge badge-green">Ans: ${q.correctAnswer}</span> <span class="badge badge-blue">${q.marks || 1}m</span></span>
+          <button class="btn btn-outline btn-sm" style="padding:2px 6px; color:var(--red);" onclick="editingQuestions.splice(${i},1); renderEditExamQuestions();">✕</button>
+        </div>
+      `).join('') : '<div style="color:var(--muted); font-size:12px;">No questions in this exam.</div>';
+    }
+
+    function addQuestionToEditExam() {
+      const q = document.getElementById('editMQText').value.trim();
+      const a = document.getElementById('editMOptA').value.trim(), b = document.getElementById('editMOptB').value.trim();
+      const c = document.getElementById('editMOptC').value.trim(), d = document.getElementById('editMOptD').value.trim();
+      if (!q || !a || !b || !c || !d) return showToast('Fill question and all 4 options');
+      editingQuestions.push({
+        question: q, optionA: a, optionB: b, optionC: c, optionD: d,
+        correctAnswer: document.getElementById('editMCorrect').value,
+        marks: Number(document.getElementById('editMMarks').value) || 1
+      });
+      ['editMQText','editMOptA','editMOptB','editMOptC','editMOptD'].forEach(id => document.getElementById(id).value = '');
+      renderEditExamQuestions();
+    }
+
+    function appendExcelToEditExam(event) {
+      const file = event.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+        const parsed = parseSheetQuestions(rows);
+        editingQuestions.push(...parsed);
+        renderEditExamQuestions();
+        showToast(`Appended ${parsed.length} questions`);
+      };
+      reader.readAsArrayBuffer(file);
+      event.target.value = '';
+    }
+
+    function saveEditedExam() {
+      const idx = state.exams.findIndex(e => e.id === editingExamId);
+      if (idx < 0) return;
+      const title = document.getElementById('editExamTitle').value.trim();
+      const cls = document.getElementById('editExamClass').value;
+      const duration = Number(document.getElementById('editExamDuration').value) || 15;
+      const startTime = document.getElementById('editExamStart').value || '';
+      const endTime = document.getElementById('editExamEnd').value || '';
+      if (!title) return showToast('Enter Exam Title');
+      if (!editingQuestions.length) return showToast('Exam must have at least 1 question');
+
+      state.exams[idx] = {
+        ...state.exams[idx],
+        title, cls, duration, startTime, endTime,
+        questions: editingQuestions.slice(),
+        updatedAt: Date.now()
+      };
+      syncSave('exams');
+      closeModal('editExamModal');
+      editingExamId = null; editingQuestions = [];
+      renderAdminDashboard();
+      showToast('Exam updated!');
     }
 
     function deleteExam(id) { if (!confirm('Delete exam?')) return; state.exams = state.exams.filter(e => e.id !== id); syncSave('exams'); renderAdminDashboard(); }
@@ -895,20 +1029,14 @@
       const s = state.students[idx]; if (!s) return;
       if (!s.approved) {
         const days = Math.max(0, Number(document.getElementById('defaultApproveDays').value) || 0);
-        s.approved = true;
-        s.accessDays = days;
-        s.validUntil = computeAccessExpiry(days);
-      } else {
-        s.approved = false;
-      }
+        s.approved = true; s.accessDays = days; s.validUntil = computeAccessExpiry(days);
+      } else s.approved = false;
       syncSave('students'); renderAdminDashboard();
     }
     function renewStudentAccess(idx, days) {
       const s = state.students[idx]; if (!s) return;
       const d = Number(days) || 0;
-      s.approved = true;
-      s.accessDays = d;
-      s.validUntil = computeAccessExpiry(d);
+      s.approved = true; s.accessDays = d; s.validUntil = computeAccessExpiry(d);
       syncSave('students'); renderAdminDashboard();
       showToast(d ? `Access renewed for ${d} days` : 'Set to Unlimited');
     }
@@ -937,7 +1065,11 @@
       document.getElementById('adminExamsBody').innerHTML = state.exams.length ? state.exams.map(e => `<tr>
         <td><b>${escapeHtml(e.title)}</b></td><td><span class="badge badge-blue">${e.cls}</span></td><td>${e.duration} min</td>
         <td style="font-size:12px;">${e.startTime ? 'From: '+formatDateTime(e.startTime)+'<br>' : ''}${e.endTime ? 'To: '+formatDateTime(e.endTime) : (!e.startTime ? 'Always Live' : '')}</td>
-        <td>${e.questions.length}</td><td><button class="btn btn-red btn-sm" onclick="deleteExam('${e.id}')">Delete</button></td>
+        <td>${e.questions.length}</td>
+        <td style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="openEditExamModal('${e.id}')">Edit</button>
+          <button class="btn btn-red btn-sm" onclick="deleteExam('${e.id}')">Delete</button>
+        </td>
       </tr>`).join('') : '<tr><td colspan="6" style="color:var(--muted);">No exams published.</td></tr>';
 
       const nowMs = trustedClockCache.now || Date.now();
