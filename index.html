@@ -454,6 +454,7 @@
     const db = getFirestore(initializeApp(firebaseConfig));
 
     const esc = (s) => String(s || "").replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const formatNoticeText = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>");
 
     let allPhotos = [];
     let activeAlbum = "All";
@@ -575,7 +576,7 @@
           return `
             <div class="notice-item" data-nidx="${idx}">
               <strong>${esc(n.title)}</strong> <span>(${esc(n.date || "")})</span>
-              <p>${esc(n.description || "")}</p>
+              <p>${formatNoticeText(n.description || "")}</p>
               ${imgUrl ? `<div class="notice-img-wrap"><img src="${esc(imgUrl)}" alt="${esc(n.title || "Notice Image")}" loading="lazy" /></div>` : ""}
             </div>
           `;
