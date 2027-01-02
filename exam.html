@@ -51,6 +51,39 @@
     label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
     input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none; background: #fff; }
 
+    /* Login Keypad & Password Toggle */
+    .keypad-field { cursor: pointer; user-select: none; }
+    .keypad-field.active-target { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(10,34,64,0.12); background: #f8fafc; }
+    .pass-wrap { position: relative; display: flex; align-items: center; }
+    .pass-wrap input { padding-right: 72px; }
+    .pass-toggle-btn {
+      position: absolute; right: 6px; padding: 5px 10px; border-radius: 6px;
+      border: 1px solid #cbd5e1; background: #f1f5f9; color: var(--navy);
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .pass-toggle-btn:hover { background: #e2e8f0; }
+    .numpad-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; margin-bottom: 14px; user-select: none;
+    }
+    .numpad-top {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 8px; font-size: 12px; font-weight: 700; color: var(--muted);
+    }
+    .numpad-target-pill {
+      background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 999px; font-size: 11px;
+    }
+    .numpad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .numpad-btn {
+      padding: 12px 0; border-radius: 10px; border: 1px solid #cbd5e1;
+      background: #fff; color: var(--navy); font-size: 17px; font-weight: 800;
+      cursor: pointer; transition: transform 0.06s, background 0.12s;
+    }
+    .numpad-btn:hover { background: #eff6ff; border-color: var(--navy); }
+    .numpad-btn:active { transform: scale(0.97); background: var(--gold); color: var(--navy); }
+    .numpad-btn.fn-clear { background: #fef2f2; color: var(--red); border-color: #fecaca; font-size: 13px; }
+    .numpad-btn.fn-back { background: #f1f5f9; color: var(--navy); font-size: 15px; }
+
     /* Buttons */
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px; border-radius: 8px; border: none; font-weight: 700; font-size: 14px; cursor: pointer; }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
@@ -165,8 +198,39 @@
         <button class="tab-btn" id="tabStuReg" onclick="setStuAuthTab('register')">New Registration</button>
       </div>
       <div id="stuLoginForm">
-        <div style="margin-bottom:12px;"><label>Student ID *</label><input type="text" id="stuLoginId" placeholder="Enter your Student ID" /></div>
-        <div style="margin-bottom:14px;"><label>Password *</label><input type="password" id="stuLoginPass" placeholder="Enter password" /></div>
+        <div style="margin-bottom:12px;">
+          <label>Student ID * (Mouse Number Pad)</label>
+          <input type="text" id="stuLoginId" class="keypad-field active-target" placeholder="Click & use number pad" readonly onclick="setActiveKeypadTarget('stuLoginId')" />
+        </div>
+        <div style="margin-bottom:12px;">
+          <label>Password * (Mouse Number Pad)</label>
+          <div class="pass-wrap">
+            <input type="password" id="stuLoginPass" class="keypad-field" placeholder="Click & use number pad" readonly onclick="setActiveKeypadTarget('stuLoginPass')" />
+            <button type="button" class="pass-toggle-btn" id="toggleLoginPassBtn" onclick="toggleLoginPassword()">Show</button>
+          </div>
+        </div>
+
+        <div class="numpad-box" aria-label="Student Login Number Pad">
+          <div class="numpad-top">
+            <span>Number Pad (Click only)</span>
+            <span class="numpad-target-pill" id="keypadTargetLabel">Target: Student ID</span>
+          </div>
+          <div class="numpad-grid">
+            <button type="button" class="numpad-btn" onclick="keypadPress('1')">1</button>
+            <button type="button" class="numpad-btn" onclick="keypadPress('2')">2</button>
+            <button type="button" class="numpad-btn" onclick="keypadPress('3')">3</button>
+            <button type="button" class="numpad-btn" onclick="keypadPress('4')">4</button>
+            <button type="button" class="numpad-btn" onclick="keypadPress('5')">5</button>
+            <button type="button" class="numpad-btn" onclick="keypadPress('6')">6</button>
+            <button type="button" class="numpad-btn" onclick="keypadPress('7')">7</button>
+            <button type="button" class="numpad-btn" onclick="keypadPress('8')">8</button>
+            <button type="button" class="numpad-btn" onclick="keypadPress('9')">9</button>
+            <button type="button" class="numpad-btn fn-clear" onclick="keypadClear()">Clear</button>
+            <button type="button" class="numpad-btn" onclick="keypadPress('0')">0</button>
+            <button type="button" class="numpad-btn fn-back" onclick="keypadBackspace()">⌫</button>
+          </div>
+        </div>
+
         <button class="btn btn-primary" style="width:100%;" onclick="studentLogin()">Login to Exam Portal</button>
         <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
           <span style="font-size:11px; color:var(--muted);">Mobile me reset/cache issue ho to:</span>
@@ -533,6 +597,41 @@
     let hasInitializedResultGroups = false;
     let lastInteractionMs = 0;
 
+    // Student Login Mouse Number Pad & Password Toggle helpers
+    let activeKeypadTargetId = 'stuLoginId';
+    function setActiveKeypadTarget(inputId) {
+      activeKeypadTargetId = inputId;
+      const idEl = document.getElementById('stuLoginId');
+      const passEl = document.getElementById('stuLoginPass');
+      const labelEl = document.getElementById('keypadTargetLabel');
+      if (idEl) idEl.classList.toggle('active-target', inputId === 'stuLoginId');
+      if (passEl) passEl.classList.toggle('active-target', inputId === 'stuLoginPass');
+      if (labelEl) labelEl.textContent = inputId === 'stuLoginPass' ? 'Target: Password' : 'Target: Student ID';
+    }
+    function keypadPress(digit) {
+      const el = document.getElementById(activeKeypadTargetId);
+      if (!el) return;
+      el.value = String(el.value || '') + String(digit);
+    }
+    function keypadBackspace() {
+      const el = document.getElementById(activeKeypadTargetId);
+      if (!el) return;
+      el.value = String(el.value || '').slice(0, -1);
+    }
+    function keypadClear() {
+      const el = document.getElementById(activeKeypadTargetId);
+      if (!el) return;
+      el.value = '';
+    }
+    function toggleLoginPassword() {
+      const passEl = document.getElementById('stuLoginPass');
+      const btn = document.getElementById('toggleLoginPassBtn');
+      if (!passEl || !btn) return;
+      const show = passEl.type === 'password';
+      passEl.type = show ? 'text' : 'password';
+      btn.textContent = show ? 'Hide' : 'Show';
+    }
+
     function isDoubleTapGuarded(windowMs = 350) {
       const now = Date.now();
       if (now - lastInteractionMs < windowMs) return true;
@@ -858,6 +957,7 @@
       if (scheduleRefreshTimer) clearInterval(scheduleRefreshTimer);
       document.getElementById('studentAuthCard').classList.remove('hidden');
       document.getElementById('studentDashboard').classList.add('hidden');
+      setActiveKeypadTarget('stuLoginId');
     }
 
     function renderStudentDashboard() {
